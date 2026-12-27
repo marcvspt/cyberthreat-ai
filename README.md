@@ -35,6 +35,16 @@ El informe muestra la hora local de inicio, el veredicto cuando está disponible
 
 El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y la imagen social (1200 × 630), ejecuta `node scripts/brand.mjs` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. Revisa los archivos de `public/` antes de versionarlos. Las capturas anteriores se conservan en `docs/capturas/` como referencia histórica.
 
+### Indicadores de ejemplo
+
+Los botones «Probar con» usan los valores de `src/lib/catalog/ioc-examples.ts`.
+
+- MD5, SHA-1 y SHA-256 corresponden al [archivo de prueba EICAR](https://www.eicar.org/download-anti-malware-testfile/), un archivo inocuo diseñado para activar los antivirus.
+- `test-malware.testpanw.com` simula la categoría de malware en las [pruebas DNS de Palo Alto Networks](https://docs.paloaltonetworks.com/dns-security/administration/configure-dns-security/dns-security-test-domains).
+- [Trellix documentó en su informe sobre Scattered Spider](https://www.trellix.com/blogs/research/scattered-spider-the-modus-operandi/) la IPv4 `67.43.235.122` para acceso remoto y la IPv6 `2a01:4f8:200:1097::2` de un servicio de transferencia usado para extraer datos. Son referencias históricas. Su titularidad y reputación pueden cambiar.
+
+Los proveedores pueden devolver resultados distintos o carecer de datos para estos ejemplos. Úsalos solo como indicadores de consulta, sin visitar el dominio ni conectarte a las IP.
+
 ## Desarrollo local
 
 ### Requisitos
@@ -81,10 +91,18 @@ El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar
 | `pnpm run build` | Compilar con el adaptador configurado y generar el sitemap |
 | `pnpm run preview` | Ejecutar el comando de preview de Astro para la configuración actual |
 | `pnpm test` | Verificar normalización, errores, cancelación y SSE con respuestas simuladas |
-| `pnpm run check` | Comprobar tipos y diagnósticos de Astro y TypeScript |
+| `pnpm run test:site` | Verificar el índice y las URLs del sitemap después de compilar |
+| `pnpm run check` | Sincronizar los tipos de Astro y comprobar TypeScript |
 | `pnpm exec astro` | Acceder a la CLI de Astro |
 
-`pnpm run check` sincroniza los tipos de Astro y ejecuta TypeScript 7.1+ sin emitir archivos. El [mapper experimental de Astro](https://github.com/withastro/astro/tree/main/packages/language-tools/ts-content-mapper#usage) permite comprobar también los componentes `.astro`. La opción `--runExternalCode` permite ejecutar el paquete registrado en `contentMappers` durante la comprobación. Revisa los cambios de ese registro y sus dependencias antes de ejecutarla. Conserva `@types/node` para el servidor y las pruebas. Las pruebas usan proveedores simulados y la compilación es independiente del chequeo de tipos.
+`pnpm run check` sincroniza los tipos de Astro y ejecuta TypeScript 7.1+ sin emitir archivos. La comprobación de componentes `.astro` sigue pendiente de configurar el [mapper experimental de Astro](https://github.com/withastro/astro/tree/main/packages/language-tools/ts-content-mapper#usage). El comando incluye `--runExternalCode`, así que revisa los paquetes que se añadan a `contentMappers` antes de ejecutarlo.
+
+### Integración continua
+
+GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
+
+- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap. El paso `pnpm run check` queda desactivado hasta validar el mapper.
+- [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ## Configuración y persistencia
 
@@ -164,8 +182,9 @@ Puedes enviar claves propias mediante estas cabeceras opcionales:
 Ejemplos con `curl` (`curl.exe` en PowerShell si `curl` es un alias):
 
 ```sh
-curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=1.2.3.4" --data-urlencode "model=openrouter/auto"
-curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=2001:4860:4860::8888"
+curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=67.43.235.122" --data-urlencode "model=openrouter/auto"
+curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=2a01:4f8:200:1097::2"
+curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=test-malware.testpanw.com"
 curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=44d88612fea8a8f36de82e1278abb02f"
 ```
 
@@ -266,7 +285,7 @@ Los imports internos usan los alias `@/pages/*`, `@/layouts/*`, `@/components/*`
 | React + TypeScript | Interfaz interactiva y tipos |
 | Tailwind CSS 4 + `@tailwindcss/vite` | Estilos |
 | Zod, importado desde `astro/zod` | Validación de IoCs |
-| Streamdown | Renderizado de Markdown durante el streaming |
+| `streamdown/core` | Renderizado de Markdown bajo demanda durante el streaming, sin el analizador de HTML crudo |
 | `rate-limiter-flexible` | Límite de consultas por IP |
 | `@astrojs/sitemap` | Generación del sitemap |
 | `@astrojs/netlify` | Adaptador configurado para el build |

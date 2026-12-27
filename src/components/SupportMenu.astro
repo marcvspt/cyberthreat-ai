@@ -6,12 +6,12 @@ import { TEXTS_GENERAL } from '@/lib/texts.ts';
 <button
     type="button"
     popovertarget="support-popover"
-    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-sm font-medium text-secondary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary"
+    class="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-2 text-sm font-medium text-secondary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary sm:w-auto sm:px-3"
 >
-    <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="1.75">
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current sm:size-4" stroke-width="1.75">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    {TEXTS_GENERAL.header.supportButton}
+    <span class="sr-only sm:not-sr-only">{TEXTS_GENERAL.header.supportButton}</span>
 </button>
 
 <div

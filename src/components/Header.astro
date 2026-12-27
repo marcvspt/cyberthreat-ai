@@ -1,19 +1,23 @@
 ---
 import { SITE_DATA } from '@/lib/site.ts';
+import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { HEADER_LINKS, PAGES } from '@/lib/links.ts';
 import SupportMenu from '@/components/SupportMenu.astro';
 import Icon from '@/assets/icon.svg';
 import GitHub from '@/assets/github.svg';
 ---
 <header class="border-b border-line">
-    <nav class="shell flex min-h-20 flex-wrap items-center justify-between gap-2 py-3">
-        <a href={PAGES.home.href} aria-label={SITE_DATA.name} class="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
-            <Icon aria-hidden="true" class="size-10" />
-            <span class="hidden sm:inline">{SITE_DATA.name}</span>
+    <nav class="shell flex min-h-16 flex-wrap items-center justify-between gap-2 py-2 sm:min-h-20 sm:py-3">
+        <a href={PAGES.home.href} aria-label={SITE_DATA.name} class="inline-flex min-h-11 items-center gap-1 text-sm min-[360px]:gap-2 min-[360px]:text-base sm:text-xl font-bold tracking-tight">
+            <Icon aria-hidden="true" class="size-8 min-[360px]:size-9 sm:size-10" />
+            <span>{SITE_DATA.name}</span>
         </a>
         <div class="flex flex-wrap items-center gap-1 text-sm font-medium sm:gap-6">
-            <a class="inline-flex min-h-11 items-center hover:text-primary" href={PAGES.guide.href}>{PAGES.guide.label}</a>
-            <a class="hidden size-11 place-items-center hover:text-primary min-[380px]:grid" href={HEADER_LINKS.repository.href} aria-label={HEADER_LINKS.repository.label}>
+            <a class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary" href={PAGES.guide.href} aria-label={PAGES.guide.label}>
+                <span class="sm:hidden">{TEXTS_GENERAL.header.guideShort}</span>
+                <span class="hidden sm:inline">{PAGES.guide.label}</span>
+            </a>
+            <a class="grid size-11 place-items-center hover:text-primary" href={HEADER_LINKS.repository.href} aria-label={HEADER_LINKS.repository.label}>
                 <GitHub aria-hidden="true" />
             </a>
             <SupportMenu />

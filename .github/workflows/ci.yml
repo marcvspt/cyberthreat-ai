@@ -1,0 +1,32 @@
+name: Integridad del sitio
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VIRUSTOTAL_API_KEY: mock
+      ABUSEIPDB_API_KEY: mock
+      POLYSWARM_API_KEY: mock
+      OPENROUTER_API_KEY: mock
+      RATE_LIMIT_POINTS: '5'
+      RATE_LIMIT_DURATION: '60'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test
+      # Activar cuando se configure y valide el mapper de Astro con TypeScript 7.
+      # - run: pnpm run check
+      - run: pnpm run build
+      - run: pnpm run test:site
