@@ -12,7 +12,9 @@ import { createAnalysisMeta, createNoDataStream } from '@/lib/server/sse.ts';
 import { readSse } from '@/lib/sse.ts';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import type { IocAnalysisResult, OpenRouterStreamParams } from '@/lib/types/analysis.ts';
-import { parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
+import { IOC_EXAMPLES } from '@/lib/catalog/ioc-examples.ts';
+import { detectHashType, detectIocType } from '@/lib/validation/ioc.ts';
+import { buildHttpErrorMessage, parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
 
 const metricLabels = TEXTS_GENERAL.results.metrics;
 const analysis: IocAnalysisResult = {
@@ -178,4 +180,27 @@ test('cancelar el stream de salida aborta OpenRouter mientras inicia la consulta
     assert.match(new TextDecoder().decode((await reader.read()).value), /event: meta/);
     await reader.cancel();
     assert.equal(upstream.signal?.aborted, true);
+});
+
+test('los ejemplos del formulario corresponden a los seis formatos admitidos', () => {
+    assert.equal(IOC_EXAMPLES.length, 6);
+    for (const [label, value] of IOC_EXAMPLES) {
+        const type = detectIocType(value);
+        if (type === 'hash') assert.equal(detectHashType(value), label.toLowerCase().replace('-', ''));
+        else if (type === 'ip') assert.equal(label, value.includes(':') ? 'IPv6' : 'IPv4');
+        else {
+            assert.equal(type, 'domain');
+            assert.equal(label, TEXTS_GENERAL.search.domain);
+        }
+    }
+    for (const value of ['  ', 'https://example.org', 'example.org/path']) {
+        assert.equal(detectIocType(value), null);
+    }
+});
+
+test('la interfaz muestra la espera solo para un 429 con tiempo válido', () => {
+    const payload = { error: TEXTS_GENERAL.errors.rateLimitError, retryAfterSeconds: 12 };
+    assert.equal(buildHttpErrorMessage(429, payload), TEXTS_GENERAL.results.retry(12));
+    assert.equal(buildHttpErrorMessage(500, payload), payload.error);
+    assert.equal(buildHttpErrorMessage(429, { ...payload, retryAfterSeconds: -1 }), payload.error);
 });

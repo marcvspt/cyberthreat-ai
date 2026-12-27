@@ -4,7 +4,11 @@
 @theme {
     --color-primary: #c3a6fd;
     --color-secondary: #C4BBF0;
-    --color-background-dark: #121212;
+    --color-background-dark: #0d1017;
+    --color-surface: #151923;
+    --color-line: #303644;
+    --color-control: #747f94;
+    --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
 
     --color-warning: #fbbf24;
     --color-warning-bg: #451a03;
@@ -15,4 +19,33 @@
     --color-danger-bg: #450a0a;
     --color-danger-text: #fee2e2;
     --color-danger-title: #fca5a5;
+}
+
+@layer base {
+    :focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 3px; }
+    button:not(:disabled), select:not(:disabled), summary { cursor: pointer; }
+    summary { padding-block: 1rem; font-weight: 600; }
+    details { border-bottom: 1px solid var(--color-line); }
+    details p { padding-bottom: 1.25rem; color: var(--color-slate-300); max-width: 72ch; }
+}
+
+@layer components {
+    .shell { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+    .action {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control px-4 text-sm font-semibold hover:bg-white/10;
+    }
+    .report { max-width: 76ch; line-height: 1.75; }
+    .report :is(ol,ul) { padding-inline-start: 1.5em; }
+    .report ul { list-style: disc; }
+    .report ol { list-style: decimal; }
+    .report :is(li,p) { margin-block: .6em; }
+    .report strong { color: var(--color-secondary); }
+    .report code { background: #ffffff12; padding: .125em .25em; border-radius: .25em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+    :focus-visible { outline: 3px solid Highlight !important; }
 }

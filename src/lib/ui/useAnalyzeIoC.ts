@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { readSse } from '@/lib/sse.ts';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 import type { StreamStatus, AnalyzeIoCMeta } from '@/lib/types/analysis.ts';
 import { usePersistentModel } from '@/lib/ui/usePersistentModel.ts';
-import { buildRequestHeaders, buildUiErrorMessage, parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
+import { buildHttpErrorMessage, buildRequestHeaders, buildUiErrorMessage, parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
 
 export function useAnalyzeIoC(keys: ApiKeys) {
     const { selectedModel, setSelectedModel } = usePersistentModel();
@@ -13,6 +12,7 @@ export function useAnalyzeIoC(keys: ApiKeys) {
     const [error, setError] = useState('');
     const [status, setStatus] = useState<StreamStatus>('idle');
     const [meta, setMeta] = useState<AnalyzeIoCMeta | null>(null);
+    const [startedAt, setStartedAt] = useState('');
     const activeRequest = useRef<AbortController | null>(null);
     const loading = status === 'analyzing' || status === 'streaming';
 
@@ -21,24 +21,18 @@ export function useAnalyzeIoC(keys: ApiKeys) {
         activeRequest.current = null;
     }, []);
 
-    const cancelAnalysis = () => {
+    const cancelAnalysis = useCallback(() => {
         const request = activeRequest.current;
         if (!request) return;
         activeRequest.current = null;
         request.abort();
         setData('');
         setStatus('cancelled');
-    };
+    }, []);
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (activeRequest.current) return;
-
-        const form = event.currentTarget;
-        const input = new FormData(form).get('ioc-input');
-        const ioc = typeof input === 'string' ? input.trim() : '';
-        if (!ioc) return;
-
+    const handleSubmit = useCallback(async (ioc: string) => {
+        if (activeRequest.current || !ioc) return;
+        setStartedAt(new Date().toISOString());
         const request = new AbortController();
         activeRequest.current = request;
         setStatus('analyzing');
@@ -64,7 +58,7 @@ export function useAnalyzeIoC(keys: ApiKeys) {
                 const result = await response.json().catch(() => null);
                 if (activeRequest.current === request) {
                     if (result?.meta) setMeta(parseAnalysisMeta(result.meta));
-                    fail(buildUiErrorMessage(result));
+                    fail(buildHttpErrorMessage(response.status, result));
                 }
                 return;
             }
@@ -108,7 +102,6 @@ export function useAnalyzeIoC(keys: ApiKeys) {
                             return;
                         }
                         setStatus(hasEvidence ? 'done' : 'no_data');
-                        form.reset();
                         return;
                 }
             }
@@ -123,7 +116,7 @@ export function useAnalyzeIoC(keys: ApiKeys) {
         } finally {
             if (activeRequest.current === request) activeRequest.current = null;
         }
-    };
+    }, [keys, selectedModel]);
 
-    return { data, error, loading, status, meta, selectedModel, setSelectedModel, handleSubmit, cancelAnalysis };
+    return { startedAt, data, error, loading, status, meta, selectedModel, setSelectedModel, handleSubmit, cancelAnalysis };
 }

@@ -33,6 +33,16 @@ export function buildUiErrorMessage(payload: unknown) {
         : TEXTS_GENERAL.errors.clientAnalysisError;
 }
 
+export function buildHttpErrorMessage(status: number, payload: unknown) {
+    if (status === 429 && isRecord(payload)) {
+        const wait = payload.retryAfterSeconds;
+        if (typeof wait === 'number' && Number.isSafeInteger(wait) && wait > 0) {
+            return TEXTS_GENERAL.results.retry(wait);
+        }
+    }
+    return buildUiErrorMessage(payload);
+}
+
 export function buildRequestHeaders(keys: ApiKeys) {
     const requestHeaders: Record<string, string> = {};
 

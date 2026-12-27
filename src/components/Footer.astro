@@ -1,7 +1,7 @@
 ---
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { SITE_DATA } from '@/lib/site.ts';
-import { SOCIAL_DATA, EXTERNAL_RESOURCES, LICENSE_LINK } from '@/lib/links.ts';
+import { SOCIAL_DATA, PAGES, HEADER_LINKS, LICENSE_LINK } from '@/lib/links.ts';
 const currentYear = new Date().getFullYear();
 
 import LinkedInIcon from "@/assets/linkedin.svg";
@@ -10,193 +10,34 @@ import HackTheBoxIcon from "@/assets/hackthebox.svg";
 import MailIcon from "@/assets/email.svg";
 import XIcon from "@/assets/x.svg";
 
-import AstroIcon from "@/assets/astro.svg";
-import TailwindIcon from "@/assets/tailwind.svg";
-import ReactIcon from "@/assets/react.svg";
-import OpenRouterIcon from "@/assets/openrouter.svg";
-import VirusTotalIcon from "@/assets/virustotal.svg";
-import LinkIcon from "@/assets/link.svg";
 ---
-
-<footer
-    class="flex flex-col justify-center items-center border-t border-slate-800 mb-4 max-w-4xl mx-auto"
->
-    <!-- Logo y descripción -->
-    <article
-        class="my-6 grid w-full grid-cols-1 gap-8 justify-items-center md:grid-cols-[1fr_auto] md:items-start"
-    >
-        <div class="flex flex-col items-center text-center">
-            <h2 class="text-xl font-bold text-wrap">
-                {TEXTS_GENERAL.footer.hackathonTitle}
-            </h2>
-            <p class="text-balance mt-4 max-w-xl">
-                {SITE_DATA.description}
-            </p>
-
-            <div class="flex gap-5 items-center justify-center mt-2">
-                {
-                    SOCIAL_DATA.map((social) => {
-                        return (
-                            <a
-                                id={`link-${social.id}`}
-                                href={social.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={social.label}
-                                class="hover:text-secondary/90 transition duration-100 ease-in-out"
-                            >
-                                {social.id === "linkedin" && <LinkedInIcon />}
-                                {social.id === "github" && <GitHubIcon />}
-                                {social.id === "hackthebox" && (
-                                    <HackTheBoxIcon />
-                                )}
-                                {social.id === "x" && <XIcon />}
-                                {social.id === "email" && <MailIcon />}
-                            </a>
-                        );
-                    })
-                }
+<footer class="mt-auto border-t border-line bg-surface">
+    <div class="shell py-9 text-center md:text-left">
+        <div class="grid gap-6 md:grid-cols-[2fr_1fr_1fr]">
+            <div>
+                <a class="text-xl font-bold text-secondary" href={PAGES.home.href}>{SITE_DATA.name}</a>
+                <p class="mt-2 text-sm text-slate-300">{TEXTS_GENERAL.footer.hackathonTitle}</p>
+                <div class="mt-2 flex flex-wrap justify-center md:justify-start">
+                    {SOCIAL_DATA.map((social) => (
+                        <a href={social.href} aria-label={social.label} class="grid size-11 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-primary">
+                            {social.id === 'linkedin' && <LinkedInIcon aria-hidden="true" />}
+                            {social.id === 'github' && <GitHubIcon aria-hidden="true" />}
+                            {social.id === 'hackthebox' && <HackTheBoxIcon aria-hidden="true" />}
+                            {social.id === 'x' && <XIcon aria-hidden="true" />}
+                            {social.id === 'email' && <MailIcon aria-hidden="true" />}
+                        </a>
+                    ))}
+                </div>
             </div>
+            {[[PAGES.home, PAGES.guide, PAGES.privacy], [HEADER_LINKS.repository, HEADER_LINKS.aboutMe]].map((links, i) => (
+                <div>
+                    <h2 class="mb-2 font-semibold">{i ? TEXTS_GENERAL.common.project : TEXTS_GENERAL.footer.navigation}</h2>
+                    <ul>{links.map(({ href, label }) => <li><a class="inline-block py-3 text-sm text-slate-300 hover:text-primary hover:underline" href={href}>{label}</a></li>)}</ul>
+                </div>
+            ))}
         </div>
-        <div class="w-full md:min-w-100">
-            <h2 class="text-xl font-bold text-center">{TEXTS_GENERAL.footer.poweredBy}</h2>
-            <ul class="powered-grid mt-4">
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.cubepath.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <LinkIcon />
-                        <span>{EXTERNAL_RESOURCES.cubepath.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.astro.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <AstroIcon />
-                        <span>{EXTERNAL_RESOURCES.astro.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.react.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <ReactIcon />
-                        <span>{EXTERNAL_RESOURCES.react.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.tailwind.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <TailwindIcon />
-                        <span>{EXTERNAL_RESOURCES.tailwind.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.openrouter.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <OpenRouterIcon />
-                        <span>{EXTERNAL_RESOURCES.openrouter.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.virustotal.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <VirusTotalIcon />
-                        <span>{EXTERNAL_RESOURCES.virustotal.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.abuseipdb.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <LinkIcon />
-                        <span>{EXTERNAL_RESOURCES.abuseipdb.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.polyswarm.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <LinkIcon />
-                        <span>{EXTERNAL_RESOURCES.polyswarm.label}</span>
-                    </a>
-                </li>
-                <li class="justify-self-center">
-                    <a
-                        href={EXTERNAL_RESOURCES.robtex.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 hover:text-secondary/90 transition duration-100 ease-in-out"
-                    >
-                        <LinkIcon />
-                        <span>{EXTERNAL_RESOURCES.robtex.label}</span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </article>
-
-    <div class="text-center">
-        © {currentYear}. {TEXTS_GENERAL.footer.licenseNotice} <a
-            href={LICENSE_LINK.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-secondary/90 transition duration-100 ease-in-out"
-            ><strong>{LICENSE_LINK.label}</strong></a
-        >.
+        <p class="mt-6 border-t border-line pt-6 text-center text-sm text-slate-400">
+            © {currentYear}. {TEXTS_GENERAL.footer.licenseNotice} <a class="text-secondary underline underline-offset-4" href={LICENSE_LINK.href}>{LICENSE_LINK.label}</a>.
+        </p>
     </div>
 </footer>
-
-<style>
-    .powered-grid {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 0.75rem 1rem;
-    }
-
-    .powered-grid > li {
-        grid-column: span 2;
-    }
-
-    /* Si sobra 1 elemento en la última fila, ocupa todo el ancho */
-    .powered-grid > li:nth-last-child(1):nth-child(3n + 1) {
-        grid-column: 1 / -1;
-    }
-
-    /* Si sobran 2 elementos, se centran con menos separación */
-    .powered-grid > li:nth-last-child(2):nth-child(3n + 1) {
-        grid-column: 2 / span 2;
-    }
-
-    .powered-grid > li:nth-last-child(1):nth-child(3n + 2) {
-        grid-column: 4 / span 2;
-    }
-</style>

@@ -20,19 +20,21 @@ export const SUPPORT_LINKS: LinkItem[] = [
 ];
 
 export const EXTERNAL_RESOURCES = {
-    cubepath: { id: 'cubepath', label: TEXTS_GENERAL.brands.cubepath, href: 'https://cubepath.com' },
-    astro: { id: 'astro', label: TEXTS_GENERAL.brands.astro, href: 'https://astro.build' },
-    react: { id: 'react', label: TEXTS_GENERAL.brands.react, href: 'https://react.dev' },
-    tailwind: { id: 'tailwind', label: TEXTS_GENERAL.brands.tailwind, href: 'https://tailwindcss.com' },
     openrouter: { id: 'openrouter', label: TEXTS_GENERAL.brands.openrouter, href: 'https://openrouter.ai' },
     virustotal: { id: 'virustotal', label: TEXTS_GENERAL.brands.virustotal, href: 'https://www.virustotal.com' },
     abuseipdb: { id: 'abuseipdb', label: TEXTS_GENERAL.brands.abuseipdb, href: 'https://www.abuseipdb.com' },
     polyswarm: { id: 'polyswarm', label: TEXTS_GENERAL.brands.polyswarm, href: 'https://polyswarm.io' },
     robtex: { id: 'robtex', label: TEXTS_GENERAL.brands.robtex, href: 'https://www.robtex.com' },
-} satisfies Record<'cubepath' | 'astro' | 'react' | 'tailwind' | 'openrouter' | 'virustotal' | 'abuseipdb' | 'polyswarm' | 'robtex', LinkItem>;
+} satisfies Record<'openrouter' | 'virustotal' | 'abuseipdb' | 'polyswarm' | 'robtex', LinkItem>;
 
 export const LICENSE_LINK: LinkItem = {
     id: 'license',
     label: TEXTS_GENERAL.footer.licenseName,
     href: 'https://github.com/marcvspt/cyberthreat-ai/blob/master/LICENSE',
 };
+
+export const PAGES = {
+    home: { id: 'home', label: TEXTS_GENERAL.common.start, href: '/' },
+    guide: { id: 'guide', label: TEXTS_GENERAL.common.guide, href: '/guia/' },
+    privacy: { id: 'privacy', label: TEXTS_GENERAL.common.privacy, href: '/privacidad/' },
+} satisfies Record<string, LinkItem>;

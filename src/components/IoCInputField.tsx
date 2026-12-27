@@ -1,5 +1,15 @@
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
-export default function IoCInputField() {
+import type { Ref } from 'react';
+
+type Props = {
+    inputRef: Ref<HTMLInputElement>;
+    value: string;
+    invalid: boolean;
+    onChange: (value: string) => void;
+    onClear: () => void;
+};
+
+export default function IoCInputField({ inputRef, value, invalid, onChange, onClear }: Props) {
     return (
         <div className="relative min-w-0 flex-1">
             <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary/80">
@@ -8,16 +18,24 @@ export default function IoCInputField() {
                 </svg>
             </div>
             <input
-                className="h-14 w-full rounded-2xl border border-primary/30 bg-white/8 pl-12 pr-4 text-base text-white shadow-sm outline-none transition placeholder:text-slate-400 focus:border-secondary focus:bg-white/10 focus:shadow-[0_0_0_4px_rgba(196,187,240,0.15)]"
+                ref={inputRef}
+                value={value}
+                onChange={event => onChange(event.currentTarget.value)}
+                aria-invalid={invalid}
+                aria-describedby="ioc-feedback ioc-examples ioc-notice"
+                className="h-14 w-full rounded-xl border border-control bg-background-dark px-12 font-mono text-base placeholder:font-sans placeholder:text-slate-400 aria-invalid:border-danger"
                 type="text"
                 placeholder={TEXTS_GENERAL.search.iocPlaceholder}
                 id="ioc-input"
-                name="ioc-input"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
                 required
             />
+            {value && (
+                <button type="button" className="absolute top-1.5 right-1 size-11 rounded-lg text-2xl text-slate-300 hover:bg-white/10"
+                    aria-label={TEXTS_GENERAL.search.clear} onClick={onClear}>×</button>
+            )}
         </div>
     );
 }

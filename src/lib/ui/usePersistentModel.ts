@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DEFAULT_MODEL, isAllowedModel } from '@/lib/catalog/models.ts';
 
 const MODEL_STORAGE_KEY = 'ctai:selected-model';
@@ -17,7 +17,7 @@ export function usePersistentModel() {
         }
     }, []);
 
-    const onModelChange = (model: string) => {
+    const onModelChange = useCallback((model: string) => {
         if (!isAllowedModel(model)) {
             return;
         }
@@ -28,7 +28,7 @@ export function usePersistentModel() {
         } catch {
             // Conserva la selección en memoria si no se puede persistir.
         }
-    };
+    }, []);
 
     return {
         selectedModel,

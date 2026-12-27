@@ -1,3 +1,4 @@
+import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { useEffect, useState } from 'react';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 
@@ -11,38 +12,46 @@ export const EMPTY_KEYS: ApiKeys = {
     polyswarm: '',
 };
 
-function readFromStorage(): ApiKeys {
-    try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        return stored ? { ...EMPTY_KEYS, ...JSON.parse(stored) } : { ...EMPTY_KEYS };
-    } catch {
-        return { ...EMPTY_KEYS };
-    }
+function hasKeys(keys: ApiKeys) {
+    return Object.values(keys).some(value => value.trim().length > 0);
 }
 
 export function useApiKeys() {
     const [keys, setKeys] = useState<ApiKeys>({ ...EMPTY_KEYS });
+    const [remember, setRemember] = useState(false);
+    const [notice, setNotice] = useState('');
 
-    // Load from localStorage after mount (SSR-safe)
     useEffect(() => {
-        setKeys(readFromStorage());
+        try {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (!stored) return;
+            const parsed = JSON.parse(stored);
+            const saved = { ...EMPTY_KEYS };
+            for (const id of Object.keys(saved) as (keyof ApiKeys)[]) {
+                if (typeof parsed?.[id] === 'string') saved[id] = parsed[id].trim();
+            }
+            setKeys(saved);
+            setRemember(hasKeys(saved));
+        } catch {
+            setNotice(TEXTS_GENERAL.settings.storageError);
+        }
     }, []);
 
-    const saveKeys = (newKeys: ApiKeys) => {
-        setKeys(newKeys);
+    function saveKeys(draft: ApiKeys, persist: boolean) {
+        const next = { ...draft };
+        for (const id of Object.keys(next) as (keyof ApiKeys)[]) next[id] = next[id].trim();
+        setKeys(next);
+        const store = persist && hasKeys(next);
+        setRemember(store);
+        const messages = TEXTS_GENERAL.settings;
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newKeys));
-        } catch { }
-    };
+            if (store) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+            else localStorage.removeItem(STORAGE_KEY);
+            setNotice(store ? messages.saved : hasKeys(next) ? messages.temporary : messages.removed);
+        } catch {
+            setNotice(messages.storageError);
+        }
+    }
 
-    const clearKeys = () => {
-        setKeys({ ...EMPTY_KEYS });
-        try {
-            localStorage.removeItem(STORAGE_KEY);
-        } catch { }
-    };
-
-    const hasCustomKeys = Object.values(keys).some((v) => v.length > 0);
-
-    return { keys, saveKeys, clearKeys, hasCustomKeys };
+    return { keys, remember, notice, saveKeys, hasCustomKeys: hasKeys(keys) };
 }

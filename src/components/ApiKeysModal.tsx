@@ -1,10 +1,12 @@
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import { useEffect, useRef, useState } from 'react';
+import { EMPTY_KEYS } from '@/lib/ui/useApiKeys.ts';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 
 type ApiKeysModalProps = {
     keys: ApiKeys;
-    onSave: (keys: ApiKeys) => void;
+    remember: boolean;
+    onSave: (keys: ApiKeys, remember: boolean) => void;
     onClose: () => void;
 };
 
@@ -35,7 +37,8 @@ const KEY_CONFIG = [
     },
 ] as const;
 
-export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProps) {
+export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKeysModalProps) {
+    const [persist, setPersist] = useState(remember);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [draft, setDraft] = useState<ApiKeys>(keys);
     const [visible, setVisible] = useState<Partial<Record<keyof ApiKeys, boolean>>>({});
@@ -60,14 +63,14 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
     };
 
     const handleSave = () => {
-        onSave(draft);
+        onSave(draft, persist);
         close();
     };
 
     const handleClear = () => {
-        const empty: ApiKeys = { openrouter: '', virustotal: '', abuseipdb: '', polyswarm: '' };
-        setDraft(empty);
-        onSave(empty);
+        if (!window.confirm(TEXTS_GENERAL.settings.confirm)) return;
+        onSave(EMPTY_KEYS, false);
+        close();
     };
 
     return (
@@ -85,15 +88,15 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
             className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-3xl border border-primary/30 bg-slate-950 text-white shadow-2xl backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm"
         >
             <div>
-                <header className="flex items-center justify-between border-b border-primary/20 bg-primary/10 px-6 py-4">
+                <header className="flex items-center justify-between border-b border-primary/20 bg-primary/10 px-4 py-4 sm:px-6">
                     <div>
-                        <p className="text-xs uppercase tracking-[0.3em] text-secondary/90">{TEXTS_GENERAL.settings.title}</p>
+                        <p className="text-sm text-secondary/90">{TEXTS_GENERAL.settings.title}</p>
                         <h2 id="api-keys-title" className="text-lg font-semibold text-white">{TEXTS_GENERAL.settings.apiKeysTitle}</h2>
                     </div>
                     <button
                         type="button"
                         onClick={close}
-                        className="rounded-full border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+                        className="rounded-full border border-white/10 bg-white/5 p-3.5 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                         aria-label={TEXTS_GENERAL.common.close}
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
@@ -102,7 +105,7 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
                     </button>
                 </header>
 
-                <div className="space-y-4 p-6">
+                <div className="space-y-4 p-4 sm:p-6">
                     <p id="api-keys-description" className="rounded-2xl border border-primary/20 bg-primary/8 px-4 py-3 text-sm leading-5 text-slate-300">
                         {TEXTS_GENERAL.settings.keysStorageNotice}
                     </p>
@@ -112,9 +115,9 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-1">
                                 <label
                                     htmlFor={`key-${id}`}
-                                    className="text-xs font-medium uppercase tracking-[0.25em] text-secondary/85"
+                                    className="text-base font-semibold text-secondary"
                                 >
-                                    {label}
+                                    {label} · {draft[id].trim() ? TEXTS_GENERAL.settings.custom : TEXTS_GENERAL.settings.server}
                                 </label>
                                 <span id={`key-${id}-hint`} className="text-xs text-slate-300">{hint}</span>
                             </div>
@@ -126,14 +129,14 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
                                     onChange={(event) => handleChange(id, event.currentTarget.value)}
                                     aria-describedby={`key-${id}-hint`}
                                     placeholder={placeholder}
-                                    className="h-11 w-full rounded-2xl border border-primary/30 bg-white/8 px-4 pr-11 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-secondary focus:bg-white/10 focus:shadow-[0_0_0_3px_rgba(196,187,240,0.12)]"
+                                    className="h-11 w-full rounded-2xl border border-control bg-background-dark px-4 pr-12 text-base text-white transition placeholder:text-slate-400 focus:border-secondary focus:bg-white/10 focus:shadow-[0_0_0_3px_rgba(196,187,240,0.12)]"
                                     autoComplete="off"
                                     spellCheck={false}
                                 />
                                 <button
                                     type="button"
                                     onClick={() => toggleVisible(id)}
-                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-secondary"
+                                    className="absolute right-0 top-1/2 -translate-y-1/2 rounded-lg p-3.5 text-slate-400 transition hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-secondary"
                                     aria-label={TEXTS_GENERAL.settings.keyVisibility(label, Boolean(visible[id]))}
                                 >
                                     {visible[id] ? (
@@ -151,28 +154,34 @@ export default function ApiKeysModal({ keys, onSave, onClose }: ApiKeysModalProp
                             </div>
                         </div>
                     ))}
+                    <label className="flex min-h-11 items-center gap-3 text-sm">
+                        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={persist}
+                            onChange={event => setPersist(event.currentTarget.checked)} />
+                        {TEXTS_GENERAL.settings.remember}
+                    </label>
+                    <p className="text-sm text-slate-300">{persist ? TEXTS_GENERAL.settings.warning : TEXTS_GENERAL.settings.temporary}</p>
                 </div>
 
-                <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/20 bg-primary/5 px-6 py-4">
+                <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/20 bg-primary/5 px-4 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="text-xs text-slate-400 underline-offset-2 transition hover:text-slate-200 hover:underline"
+                        className="min-h-11 text-sm text-danger-title underline-offset-2 transition hover:text-slate-200 hover:underline"
                     >
                         {TEXTS_GENERAL.settings.clearKeys}
                     </button>
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                         <button
                             type="button"
                             onClick={close}
-                            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/10"
+                            className="action"
                         >
                             {TEXTS_GENERAL.common.cancel}
                         </button>
                         <button
                             type="button"
                             onClick={handleSave}
-                            className="rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_rgba(195,166,253,0.3)] transition hover:bg-secondary"
+                            className="min-h-11 rounded-xl bg-primary px-5 font-semibold text-slate-950 hover:bg-secondary"
                         >
                             {TEXTS_GENERAL.common.save}
                         </button>

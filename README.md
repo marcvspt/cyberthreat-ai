@@ -25,13 +25,15 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones, verifi
 | Dominio | VirusTotal, Robtex | `domain` |
 | MD5 / SHA1 / SHA256 | VirusTotal, PolySwarm | `hash/md5`, `hash/sha1`, `hash/sha256` |
 
-## Capturas
+## Interfaz e imágenes
 
-La marca del encabezado utiliza `src/assets/logo.svg` (icono y nombre en un único SVG). `src/assets/icon.svg` contiene el mismo icono separado, sin texto y con fondo transparente, para reutilizarlo. El layout importa `src/assets/icon.svg?url` como favicon para que Astro gestione su URL y la versione al compilar. `public/favicon.svg` conserva una copia del icono y `public/favicon.ico` ofrece un respaldo para clientes que solicitan esa ruta; mantén estas versiones sincronizadas al modificarlo.
+![CyberThreat AI, analizador de IP, dominios y hashes](public/social.png)
 
-![Interfaz de CyberThreat AI](image-2.png)
+El formulario detecta el formato con el mismo validador que la API. Los ejemplos rellenan el campo sin hacer consultas. Los indicadores inválidos se corrigen antes del envío y el campo se conserva al terminar. La guía en `/guia` explica las fuentes, la confianza y los límites de la IA. En `/privacidad` se describe el tratamiento de los datos. Estas páginas se sirven desde Astro sin hidratar React.
 
-![Vista del análisis de un indicador](image-1.png)
+El informe muestra la hora local de inicio, el veredicto cuando está disponible, las métricas y las advertencias. Se puede copiar el indicador, copiar el informe con su evidencia, descargar el resultado en JSON y repetir la consulta con la configuración actual. Una nueva consulta consume cuota. La copia al portapapeles requiere permiso del navegador. Los informes pueden incluir información sensible.
+
+El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y la imagen social (1200 × 630), ejecuta `node scripts/brand.mjs` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. Revisa los archivos de `public/` antes de versionarlos. Las capturas anteriores se conservan en `docs/capturas/` como referencia histórica.
 
 ## Desarrollo local
 
@@ -82,13 +84,13 @@ La marca del encabezado utiliza `src/assets/logo.svg` (icono y nombre en un úni
 | `pnpm run check` | Comprobar tipos y diagnósticos de Astro y TypeScript |
 | `pnpm exec astro` | Acceder a la CLI de Astro |
 
-Para preparar el chequeo de tipos por primera vez, instala sus dependencias con `pnpm add -D @astrojs/check typescript @types/node@24`. Las pruebas usan el runner de Node.js e interceptan las consultas a proveedores. La compilación y el chequeo de tipos son comprobaciones independientes.
+`pnpm install` incluye las dependencias de verificación. Con Astro 7.5.3, `astro check` requiere TypeScript 6 y se detiene antes del diagnóstico con TypeScript 7. Si actualizaste TypeScript a 7, ejecuta `pnpm add -D -E typescript@6` y vuelve a ejecutar `pnpm run check`. Mantén `@types/node` para los módulos de Node.js usados por el servidor y las pruebas. Las pruebas interceptan las consultas a proveedores. La compilación y el chequeo de tipos son comprobaciones independientes.
 
 ## Configuración y persistencia
 
 ### Claves de API
 
-El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Se almacenan en el navegador bajo `ctai_api_keys` y se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
+El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
 
 Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. `.env` y `.env.production` están excluidos mediante `.gitignore`.
 
@@ -147,6 +149,8 @@ GET /api/ctai?ioc=<indicador>&model=<modelo>
 | --- | --- | --- |
 | `ioc` | Sí | IPv4, IPv6, dominio, MD5, SHA1 o SHA256 |
 | `model` | No | ID permitido; usa el default si falta o no es válido |
+
+El indicador y el modelo se envían en la URL y podrían quedar en registros del servidor o del proxy. Evita enviar indicadores confidenciales. Los endpoints devuelven `X-Robots-Tag: noindex`.
 
 Puedes enviar claves propias mediante estas cabeceras opcionales:
 
@@ -210,7 +214,7 @@ Las respuestas `429` incluyen `Retry-After`, `X-RateLimit-Limit` y `X-RateLimit-
 
 ### Textos de la aplicación
 
-`src/lib/texts.ts` exporta `TEXTS_GENERAL`, compartido por Astro, React y el backend, con secciones `site`, `common`, `header`, `home`, `footer`, `search`, `settings`, `results`, `errors` y `status`, además de marcas, redes y etiquetas de modelos. Los mensajes con proveedores o cantidades son funciones con parámetros tipados. Los estados visibles y los mensajes propios se presentan en español.
+`src/lib/texts.ts` exporta `TEXTS_GENERAL`, compartido por Astro, React y el backend, con secciones `site`, `common`, `header`, `home`, `guide`, `privacy`, `footer`, `search`, `settings`, `results`, `errors` y `status`, además de marcas, redes y etiquetas de modelos. Los mensajes con proveedores o cantidades son funciones con parámetros tipados. Los estados visibles y los mensajes propios se presentan en español.
 
 Los identificadores de eventos, modelos, proveedores y almacenamiento permanecen independientes de las etiquetas visibles. Esta extracción prepara un futuro i18n; todavía no implementa traducciones ni selección de idioma. El prompt y el Markdown generado por la IA se mantienen fuera del catálogo, al igual que la documentación del repositorio.
 
@@ -277,7 +281,7 @@ Recursos visuales: [Tabler Icons](https://tabler.io/icons), [Heroicons](https://
 
 El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionado con Dokploy. El hackathon fue una oportunidad para probar esta herramienta más allá de una prueba de concepto personal.
 
-![Panel de despliegue del proyecto](image.png)
+![Panel de despliegue del proyecto](docs/capturas/despliegue.png)
 
 La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
 
@@ -293,7 +297,7 @@ Configura las variables de entorno en el destino y conserva el soporte para stre
 | `/sitemap-0.xml` | Sitemap de páginas con la configuración actual |
 | `/robots.txt` | Permite el rastreo y anuncia la URL absoluta del índice |
 
-El sitemap incluye la página de inicio (`/`); los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
+El sitemap debe incluir `/`, `/guia` y `/privacidad`. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
 
 Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las tres rutas públicas.
 

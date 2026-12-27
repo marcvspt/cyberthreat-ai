@@ -1,13 +1,21 @@
 ---
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
-import BaseLayout from "@/layouts/BaseLayout.astro";
-
-import App from "@/components/App.tsx";
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/components/App.tsx';
+import Signal from '@/assets/signal.svg';
 ---
-
-<BaseLayout title={TEXTS_GENERAL.home.title}>
-	<main class="py-8">
-		<h1 class="text-center text-3xl font-semibold text-secondary text-balance">{TEXTS_GENERAL.home.title}</h1>
-		<App client:load />
-	</main>
+<BaseLayout title={TEXTS_GENERAL.home.seo}>
+    <main id="main" class="shell py-10 sm:py-16" tabindex="-1">
+        <div class="mb-8 flex items-center justify-between gap-4">
+            <div>
+                <h1 class="max-w-[21ch] text-[clamp(1.75rem,8.5vw,2.25rem)] wrap-anywhere leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl">
+                    {TEXTS_GENERAL.home.title}
+                </h1>
+                <p class="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">{TEXTS_GENERAL.search.description}</p>
+            </div>
+            <Signal aria-hidden="true" class="hidden w-[31%] shrink-0 md:block" />
+        </div>
+        <noscript>{TEXTS_GENERAL.home.noScript}</noscript>
+        <App client:load />
+    </main>
 </BaseLayout>
