@@ -1,6 +1,7 @@
 import type { AnalysisEventPayloads, AnalyzeIoCMeta, IocAnalysisResult } from '@/lib/types/analysis.ts';
 
 export const streamHeaders = {
+    'X-Robots-Tag': 'noindex',
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-store, no-transform',
     Connection: 'keep-alive',

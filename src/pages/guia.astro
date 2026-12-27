@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { PAGES } from '@/lib/links.ts';
+
+const { description, sections } = TEXTS_GENERAL.guide;
+const title = PAGES.guide.label;
+---
+<BaseLayout title={title} description={description} canonical={PAGES.guide.href}>
+    <main id="main" tabindex="-1" class="shell py-12">
+        <h1 class="text-4xl font-bold">{title}</h1>
+        <p class="mt-4 mb-6 text-lg text-slate-300">{description}</p>
+        {sections.map(([question, answer]) => (
+            <details>
+                <summary>{question}</summary>
+                <p class="leading-7">{answer}</p>
+            </details>
+        ))}
+        <a class="action mt-8" href={PAGES.home.href}>{TEXTS_GENERAL.common.back}</a>
+    </main>
+</BaseLayout>

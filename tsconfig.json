@@ -5,9 +5,11 @@
     "**/*"
   ],
   "exclude": [
-    "dist"
+    "dist",
+    ".netlify"
   ],
   "compilerOptions": {
+    "types": ["node"],
     "paths": {
       "@/pages/*": [
         "./src/pages/*"

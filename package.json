@@ -1,7 +1,7 @@
 {
   "name": "cyberthreat-ai",
   "type": "module",
-  "version": "0.16.0",
+  "version": "0.17.1",
   "license": "GPL-3.0-only",
   "engines": {
     "node": ">=24.0.0"
@@ -10,27 +10,27 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node --import ./tests/register-aliases.mjs --test tests/analysis.test.ts",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/netlify": "8.2.10",
-    "@astrojs/react": "7.1.1",
-    "@astrojs/sitemap": "3.7.4",
-    "@tailwindcss/vite": "4.3.3",
-    "@types/react": "19.3.0",
+    "@astrojs/netlify": "8.3.0",
+    "@astrojs/react": "7.1.11",
+    "@astrojs/sitemap": "3.7.8",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "astro": "7.4.2",
-    "rate-limiter-flexible": "11.2.3",
+    "astro": "7.5.3",
+    "rate-limiter-flexible": "11.9.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "streamdown": "2.7.1",
-    "tailwindcss": "4.3.3"
+    "streamdown": "2.8.4",
+    "tailwindcss": "4.3.5"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@types/node": "24.13.2",
-    "typescript": "7.0.2"
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
   }
 }

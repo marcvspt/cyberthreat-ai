@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import type { APIContext } from 'astro';
 
 export const jsonHeaders = {
+    'X-Robots-Tag': 'noindex',
     'Content-Type': 'application/json',
     'Cache-Control': 'no-store'
 };

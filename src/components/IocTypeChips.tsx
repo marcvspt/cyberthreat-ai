@@ -1,16 +1,17 @@
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
-const IOC_TYPE_LABELS = TEXTS_GENERAL.search.iocTypes
 
-export default function IocTypeChips() {
+import { IOC_EXAMPLES } from '@/lib/catalog/ioc-examples.ts';
+
+export default function IocTypeChips({ onSelect }: { onSelect: (value: string) => void }) {
     return (
-        <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-xs" aria-label={TEXTS_GENERAL.search.supportedIocTypes}>
-            {IOC_TYPE_LABELS.map((label) => (
-                <li key={label}>
-                    <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5">
-                        {label}
-                    </span>
-                </li>
+        <div id="ioc-examples" className="flex flex-wrap items-center gap-x-1 text-sm">
+            <span className="mr-1 text-slate-300">{TEXTS_GENERAL.search.examples}</span>
+            {IOC_EXAMPLES.map(([label, value]) => (
+                <button key={label} type="button" onClick={() => onSelect(value)}
+                    className="min-h-11 rounded-lg px-2 text-secondary underline decoration-secondary/50 underline-offset-4 hover:bg-white/10">
+                    {label}
+                </button>
             ))}
-        </ul>
-    )
+        </div>
+    );
 }
