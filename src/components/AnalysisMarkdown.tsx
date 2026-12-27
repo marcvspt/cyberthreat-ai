@@ -1,4 +1,4 @@
-import { defaultRehypePlugins, Streamdown } from 'streamdown';
+import { defaultRehypePlugins, Streamdown } from 'streamdown/core';
 
 const allowedElements = ['p', 'ul', 'ol', 'li', 'strong', 'em', 'code', 'blockquote', 'br'];
 const rehypePlugins = [defaultRehypePlugins.sanitize, defaultRehypePlugins.harden];

@@ -28,6 +28,7 @@ export const TEXTS_GENERAL = {
         save: 'Guardar',
     },
     header: {
+        guideShort: 'Guía',
         repositoryLink: 'GitHub',
         aboutMeLink: 'Sobre mí',
         supportButton: 'Apóyame',

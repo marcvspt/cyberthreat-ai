@@ -1,10 +1,10 @@
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 
 export const IOC_EXAMPLES = [
-    ['IPv4', '192.0.2.1'],
-    ['IPv6', '2001:db8::1'],
-    [TEXTS_GENERAL.search.domain, 'example.org'],
-    ['MD5', 'd41d8cd98f00b204e9800998ecf8427e'],
-    ['SHA-1', 'da39a3ee5e6b4b0d3255bfef95601890afd80709'],
-    ['SHA-256', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
+    ['IPv4', '67.43.235.122'],
+    ['IPv6', '2a01:4f8:200:1097::2'],
+    [TEXTS_GENERAL.search.domain, 'test-malware.testpanw.com'],
+    ['MD5', '44d88612fea8a8f36de82e1278abb02f'],
+    ['SHA-1', '3395856ce81f2b7382dee72602f798b642f14140'],
+    ['SHA-256', '275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f'],
 ] as const;
