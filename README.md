@@ -84,7 +84,7 @@ El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar
 | `pnpm run check` | Comprobar tipos y diagnósticos de Astro y TypeScript |
 | `pnpm exec astro` | Acceder a la CLI de Astro |
 
-`pnpm install` incluye las dependencias de verificación. Con Astro 7.5.3, `astro check` requiere TypeScript 6 y se detiene antes del diagnóstico con TypeScript 7. Si actualizaste TypeScript a 7, ejecuta `pnpm add -D -E typescript@6` y vuelve a ejecutar `pnpm run check`. Mantén `@types/node` para los módulos de Node.js usados por el servidor y las pruebas. Las pruebas interceptan las consultas a proveedores. La compilación y el chequeo de tipos son comprobaciones independientes.
+`pnpm run check` sincroniza los tipos de Astro y ejecuta TypeScript 7.1+ sin emitir archivos. El [mapper experimental de Astro](https://github.com/withastro/astro/tree/main/packages/language-tools/ts-content-mapper#usage) permite comprobar también los componentes `.astro`. La opción `--runExternalCode` permite ejecutar el paquete registrado en `contentMappers` durante la comprobación. Revisa los cambios de ese registro y sus dependencias antes de ejecutarla. Conserva `@types/node` para el servidor y las pruebas. Las pruebas usan proveedores simulados y la compilación es independiente del chequeo de tipos.
 
 ## Configuración y persistencia
 
