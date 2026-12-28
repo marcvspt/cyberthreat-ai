@@ -13,6 +13,11 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   output: 'server',
 
+  redirects: {
+    '/guia': { status: 301, destination: '/guide/' },
+    '/privacidad': { status: 301, destination: '/privacy/' },
+  },
+
   vite: {
     plugins: [tailwindcss()]
   },

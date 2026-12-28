@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TEXTS_GENERAL } from '@/lib/texts.ts';
 import type { AnalyzeIoCMeta } from '@/lib/types/analysis.ts';
 
@@ -11,13 +11,24 @@ type Props = {
 
 export default function ReportActions({ meta, data, startedAt, onRepeat }: Props) {
     const [notice, setNotice] = useState('');
+    const [manualCopy, setManualCopy] = useState<{ value: string } | null>(null);
+    const copyField = useRef<HTMLTextAreaElement>(null);
     const { results } = TEXTS_GENERAL;
 
+    useEffect(() => {
+        if (!manualCopy) return;
+        copyField.current?.focus();
+        copyField.current?.select();
+    }, [manualCopy]);
+
     async function copy(value: string) {
+        setNotice('');
+        setManualCopy(null);
         try {
             await navigator.clipboard.writeText(value);
             setNotice(results.copied);
         } catch {
+            setManualCopy({ value });
             setNotice(results.failed);
         }
     }
@@ -52,7 +63,20 @@ export default function ReportActions({ meta, data, startedAt, onRepeat }: Props
                 <button type="button" className="action" onClick={download}>{results.download}</button>
                 <button type="button" className="action" onClick={() => onRepeat(meta.ioc)}>{results.repeat}</button>
             </div>
-            <p role="status" className="mt-2 text-sm text-secondary empty:mt-0">{notice}</p>
+            <p id="copy-notice" role="status" className="mt-2 text-sm text-secondary empty:mt-0">{notice}</p>
+            {manualCopy && (
+                <label className="mt-3 block text-sm font-semibold">
+                    {results.manualCopy}
+                    <textarea
+                        readOnly
+                        aria-describedby="copy-notice"
+                        value={manualCopy.value}
+                        rows={manualCopy.value === meta.ioc ? 2 : 8}
+                        ref={copyField}
+                        className="mt-2 block w-full rounded-xl border border-control bg-surface p-3 font-mono text-base font-normal"
+                    />
+                </label>
+            )}
         </div>
     );
 }

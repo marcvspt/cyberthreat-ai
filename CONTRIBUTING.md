@@ -16,6 +16,7 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 
 ## Convenciones del proyecto
 
+- Escribe las rutas públicas y los nombres de archivo de las páginas en inglés y en minúsculas. Separa las palabras con guiones y centraliza los enlaces en `PAGES` de `src/lib/links.ts`.
 - Mantén Astro con salida `server`, componentes Astro para la estructura e islas React para la interacción y la respuesta progresiva. La configuración actual usa el adaptador Netlify; el README describe también el despliegue realizado en un VPS con Dokploy. Revisa el adaptador y el runtime antes de proponer cambios de despliegue.
 - Separa proveedores en `src/lib/server/providers/`, análisis por tipo en `src/lib/server/analysis/` y orquestación en `src/lib/server/analysis.ts`. HTTP, resolución de solicitudes, SSE, OpenRouter y prompt tienen módulos propios en `src/lib/server/`. El cliente y hooks viven en `src/lib/ui/`; no deben importar código de servidor. Reutiliza `src/lib/validation/ioc.ts` y los tipos del archivo concreto en `src/lib/types/`.
 - Conserva IPv4, IPv6, dominios y hashes MD5, SHA1 y SHA256. Distingue ausencia de datos, errores críticos y advertencias por fuente para mantener el análisis parcial.

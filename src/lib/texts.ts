@@ -116,7 +116,8 @@ export const TEXTS_GENERAL = {
         copyReport: 'Copiar informe',
         download: 'Descargar JSON',
         copied: 'Copiado al portapapeles.',
-        failed: 'No se pudo copiar. Selecciona el texto para copiarlo manualmente.',
+        failed: 'El navegador no pudo copiar el texto. Usa la opción Copiar de tu dispositivo.',
+        manualCopy: 'Texto para copiar',
         repeat: 'Repetir análisis',
         caution: 'Contrasta el veredicto de IA con las fuentes antes de tomar decisiones.',
         noEvidence: 'La ausencia de datos no implica que el indicador sea benigno.',
@@ -127,6 +128,7 @@ export const TEXTS_GENERAL = {
         errorTitle: 'Error en el análisis',
         sourcesTitle: 'Evidencia por fuente',
         verdictTitle: 'Veredicto de IA',
+        confidence: 'Confianza estimada por la IA',
         metrics: {
             malicious: 'Detecciones maliciosas',
             suspicious: 'Detecciones sospechosas',
