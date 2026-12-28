@@ -12,7 +12,7 @@ CyberThreat AI es una aplicación en español para analizar indicadores de compr
 
 - Trabaja con Node.js >= 24.0.0 y pnpm, conforme a `engines.node` en `package.json`. Conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml`.
 - Comandos existentes: `pnpm install`, `pnpm run dev`, `pnpm run build`, `pnpm run preview`, `pnpm test`, `pnpm run test:site`, `pnpm run check` y `pnpm exec astro`. `pnpm test` usa `node:test` con respuestas simuladas. Conserva TypeScript 7.1+ y `@types/node`. `pnpm run check` usa `astro sync` y `tsc --noEmit --runExternalCode`. Queda desactivado en CI hasta configurar y validar `@astrojs/ts-content-mapper` para comprobar los archivos `.astro`. Revisa cualquier cambio en los paquetes autorizados en `contentMappers`.
-- En cada push y pull request, `.github/workflows/ci.yml` ejecuta pruebas, build con claves ficticias y `pnpm run test:site` sobre los XML generados en `dist/`. Si cambian las rutas públicas, revisa `tests/site.test.mjs`. Mantén los análisis de dependencias, código y secretos en `.github/workflows/security.yml`.
+- En cada push y pull request, `.github/workflows/ci.yml` ejecuta pruebas, build con claves ficticias y `pnpm run test:site` sobre el sitemap y las imágenes de marca en `dist/`. Si cambian las rutas públicas o los formatos y dimensiones de esas imágenes, revisa `tests/site.test.mjs`. Mantén los análisis de dependencias, código y secretos en `.github/workflows/security.yml`.
 - El usuario ejecuta todos los comandos de pnpm, incluidos `install`, `add`, `update`, `run`, `build`, `dev`, `preview`, `exec` y `dlx`. El agente solo debe indicar el comando exacto necesario y explicar para qué sirve; no debe ejecutarlo ni sustituirlo por npm, yarn u otra herramienta para realizar la misma acción. Cualquier instalación de dependencias o herramientas también la realiza el usuario.
 - No hay script de lint configurado. Distingue las comprobaciones realizadas de las pendientes.
 - Lee el README y los archivos afectados antes de editar. Conserva los cambios previos del usuario y limita los cambios al objetivo solicitado.
@@ -29,7 +29,7 @@ CyberThreat AI es una aplicación en español para analizar indicadores de compr
 
 ## Organización del código
 
-- `src/pages/index.astro` monta `App.tsx` con `client:load`; el layout común está en `src/layouts/BaseLayout.astro`. Las páginas `/guia`, `/privacidad` y la 404 se renderizan en Astro. Usa `PAGES` de `src/lib/links.ts` para enlazar las rutas públicas.
+- `src/pages/index.astro` monta `App.tsx` con `client:load`; el layout común está en `src/layouts/BaseLayout.astro`. Usa rutas públicas y nombres de archivo de páginas en inglés y minúsculas, con guiones entre palabras. Las páginas `/guide/`, `/privacy/` y la 404 se renderizan en Astro. Usa `PAGES` de `src/lib/links.ts` para enlazar las rutas públicas.
 - `src/components/` contiene la interfaz. `src/lib/ui/` reúne los hooks de análisis, persistencia de claves y modelo, y la validación de metadatos. `src/lib/sse.ts` lee SSE en el navegador y el servidor. El renderizador de Markdown se carga bajo demanda cuando hay texto generado.
 - `src/pages/api/ctai.ts` gestiona el endpoint GET, el rate limit por IP y las respuestas JSON/SSE; `src/pages/api/health.ts` expone el estado.
 - `src/lib/server/request.ts` resuelve modelos, tipo de IoC y claves; `http.ts` gestiona JSON e IP del cliente; `analysis.ts` orquesta las fuentes y detecta ausencia de datos; `sse.ts` formatea eventos y el flujo sin datos; `openrouter.ts` produce la respuesta de IA. El prompt vive en `src/lib/server/prompts/analysis.ts`. Importar cada archivo directamente; no crear barrels ni importar módulos `server/` desde el navegador.
@@ -61,7 +61,7 @@ CyberThreat AI es una aplicación en español para analizar indicadores de compr
 ## Sitemap y SEO
 
 - `astro.config.mjs` registra `@astrojs/sitemap` y define `site`. El sitemap se genera durante `pnpm run build`.
-- `src/pages/robots.txt.ts` anuncia `/sitemap-index.xml` usando `site`; `BaseLayout.astro` enlaza el índice y define metadatos, canónicas, tarjetas sociales y JSON-LD de la portada. El sitemap debe incluir `/`, `/guia` y `/privacidad`. Mantén `noindex` en las API y la 404.
+- `src/pages/robots.txt.ts` anuncia `/sitemap-index.xml` usando `site`; `BaseLayout.astro` enlaza el índice y define metadatos, canónicas, tarjetas sociales y JSON-LD de la portada. El sitemap debe incluir `/`, `/guide/` y `/privacy/`. Mantén `noindex` en las API y la 404.
 - El dominio se define únicamente en `site` de `astro.config.mjs`: el layout genera canónicas mediante `Astro.site`; robots usa el contexto; `/api/ctai` pasa `site.origin` a `createOpenRouterStream` como `siteUrl` para el referer. El título enviado a OpenRouter usa `SITE_DATA.name`. La ausencia de `site` genera un error de configuración antes de consultar proveedores. Al cambiar el dominio, modificar esa propiedad y comprobar canónicas, robots, sitemap y referer.
 - Para regenerar los recursos de marca desde `src/assets/icon.svg` y `src/assets/signal.svg`, utiliza `node scripts/brand.mjs` y revisa los resultados en `public/`. El pie incluye marca, redes, navegación, proyecto y licencia, sin listado de tecnologías.
 - No edites manualmente los XML generados ni incluyas endpoints de API en el sitemap.

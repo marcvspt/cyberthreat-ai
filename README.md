@@ -29,11 +29,11 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones, verifi
 
 ![CyberThreat AI, analizador de IP, dominios y hashes](public/social.png)
 
-El formulario detecta el formato con el mismo validador que la API. Los ejemplos rellenan el campo sin hacer consultas. Los indicadores inválidos se corrigen antes del envío y el campo se conserva al terminar. La guía en `/guia` explica las fuentes, la confianza y los límites de la IA. En `/privacidad` se describe el tratamiento de los datos. Estas páginas se sirven desde Astro sin hidratar React.
+El formulario detecta el formato con el mismo validador que la API. Los ejemplos rellenan el campo sin hacer consultas. Los indicadores inválidos se corrigen antes del envío y el campo se conserva al terminar. La guía en `/guide/` explica las fuentes, la confianza y los límites de la IA. En `/privacy/` se describe el tratamiento de los datos. Estas páginas se sirven desde Astro sin hidratar React.
 
-El informe muestra la hora local de inicio, el veredicto cuando está disponible, las métricas y las advertencias. Se puede copiar el indicador, copiar el informe con su evidencia, descargar el resultado en JSON y repetir la consulta con la configuración actual. Una nueva consulta consume cuota. La copia al portapapeles requiere permiso del navegador. Los informes pueden incluir información sensible.
+El informe muestra la hora local de inicio, las métricas y las advertencias. Al terminar, destaca el veredicto y la confianza estimada por la IA si siguen el formato esperado. El resto del texto se conserva, incluso cuando el modelo responde con otro formato. Se puede copiar el indicador, copiar el informe con su evidencia, descargar el resultado en JSON y repetir la consulta con la configuración actual. Una nueva consulta consume cuota. Si el navegador bloquea el portapapeles, la interfaz selecciona el texto en un campo de solo lectura para copiarlo manualmente. Los informes pueden incluir información sensible.
 
-El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y la imagen social (1200 × 630), ejecuta `node scripts/brand.mjs` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. Revisa los archivos de `public/` antes de versionarlos. Las capturas anteriores se conservan en `docs/capturas/` como referencia histórica.
+El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y la imagen social (1200 × 630), ejecuta `node scripts/brand.mjs` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. Revisa los archivos de `public/` antes de versionarlos.
 
 ### Indicadores de ejemplo
 
@@ -91,7 +91,7 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 | `pnpm run build` | Compilar con el adaptador configurado y generar el sitemap |
 | `pnpm run preview` | Ejecutar el comando de preview de Astro para la configuración actual |
 | `pnpm test` | Verificar normalización, errores, cancelación y SSE con respuestas simuladas |
-| `pnpm run test:site` | Verificar el índice y las URLs del sitemap después de compilar |
+| `pnpm run test:site` | Verificar el sitemap, la imagen social, el icono de iOS y los favicons después de compilar |
 | `pnpm run check` | Sincronizar los tipos de Astro y comprobar TypeScript |
 | `pnpm exec astro` | Acceder a la CLI de Astro |
 
@@ -101,7 +101,7 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
 GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 
-- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap. El paso `pnpm run check` queda desactivado hasta validar el mapper.
+- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap y las imágenes de marca. El paso `pnpm run check` queda desactivado hasta validar el mapper.
 - [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ## Configuración y persistencia
@@ -300,8 +300,6 @@ Recursos visuales: [Tabler Icons](https://tabler.io/icons), [Heroicons](https://
 
 El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionado con Dokploy. El hackathon fue una oportunidad para probar esta herramienta más allá de una prueba de concepto personal.
 
-![Panel de despliegue del proyecto](docs/capturas/despliegue.png)
-
 La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
 
 Configura las variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
@@ -316,7 +314,7 @@ Configura las variables de entorno en el destino y conserva el soporte para stre
 | `/sitemap-0.xml` | Sitemap de páginas con la configuración actual |
 | `/robots.txt` | Permite el rastreo y anuncia la URL absoluta del índice |
 
-El sitemap debe incluir `/`, `/guia` y `/privacidad`. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
+El sitemap debe incluir `/`, `/guide/` y `/privacy/`. Las rutas anteriores `/guia` y `/privacidad` redirigen con HTTP 301 a `/guide/` y `/privacy/`, respectivamente. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
 
 Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las tres rutas públicas.
 

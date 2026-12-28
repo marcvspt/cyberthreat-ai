@@ -15,6 +15,27 @@ import type { IocAnalysisResult, OpenRouterStreamParams } from '@/lib/types/anal
 import { IOC_EXAMPLES } from '@/lib/catalog/ioc-examples.ts';
 import { detectHashType, detectIocType } from '@/lib/validation/ioc.ts';
 import { buildHttpErrorMessage, parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
+import { readVerdict } from '@/lib/ui/verdict.ts';
+
+test('el resumen se muestra solo al terminar y conserva las evidencias', () => {
+    for (const label of ['Malicioso', 'Sospechoso', 'Benigno', 'Evidencia insuficiente']) {
+        const body = '**Resumen:** Ejemplo\n\n- Evidencia parcial';
+        const data = `**Veredicto:** ${label}  \r\n\r\n**Confianza:** Baja\r\n${body}`;
+        assert.deepEqual(readVerdict(data, 'done'), { label, confidence: 'Baja', body });
+        for (const status of ['idle', 'analyzing', 'streaming', 'error', 'cancelled', 'no_data'] as const) {
+            assert.equal(readVerdict(data, status), null);
+        }
+    }
+});
+
+test('el resumen no infiere clasificaciones o confianza a partir de texto libre', () => {
+    assert.equal(readVerdict('**Veredicto:** Benigno según una fuente', 'done'), null);
+    assert.equal(readVerdict('Ejemplo\n**Veredicto:** Malicioso', 'done'), null);
+    const body = '**Confianza:** Alta solo para una fuente';
+    const result = readVerdict(`**Veredicto:** Sospechoso\n${body}`, 'done');
+    assert.equal(result?.confidence, undefined);
+    assert.equal(result?.body, body);
+});
 
 const metricLabels = TEXTS_GENERAL.results.metrics;
 const analysis: IocAnalysisResult = {

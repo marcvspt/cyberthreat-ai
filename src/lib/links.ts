@@ -35,6 +35,6 @@ export const LICENSE_LINK: LinkItem = {
 
 export const PAGES = {
     home: { id: 'home', label: TEXTS_GENERAL.common.start, href: '/' },
-    guide: { id: 'guide', label: TEXTS_GENERAL.common.guide, href: '/guia/' },
-    privacy: { id: 'privacy', label: TEXTS_GENERAL.common.privacy, href: '/privacidad/' },
+    guide: { id: 'guide', label: TEXTS_GENERAL.common.guide, href: '/guide/' },
+    privacy: { id: 'privacy', label: TEXTS_GENERAL.common.privacy, href: '/privacy/' },
 } satisfies Record<string, LinkItem>;
