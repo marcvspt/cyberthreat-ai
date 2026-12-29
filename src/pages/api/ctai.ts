@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { isLocaleCode, resolveLocale, getLocaleDict } from '@/lib/i18n/locale.ts';
 import type { APIRoute } from 'astro';
 import { OPENROUTER_API_KEY, RATE_LIMIT_POINTS, RATE_LIMIT_DURATION } from 'astro:env/server';
 import { toClientError } from '@/lib/server/errors.ts';
@@ -18,6 +18,9 @@ export const GET = (async (context) => {
     const { request, site } = context;
     const { url } = request
     const urlObject = new URL(url)
+    const lang = urlObject.searchParams.get('lang')
+    const locale = resolveLocale(lang)
+    const texts = getLocaleDict(locale)
     const clientIp = getClientIp(context)
 
     try {
@@ -29,7 +32,7 @@ export const GET = (async (context) => {
         const retryAfterSeconds = Math.max(1, Math.ceil(msBeforeNext / 1000))
 
         return new Response(JSON.stringify({
-            error: TEXTS_GENERAL.errors.rateLimitError,
+            error: texts.errors.rateLimitError,
             retryAfterSeconds
         }), {
             status: 429,
@@ -42,16 +45,20 @@ export const GET = (async (context) => {
         })
     }
 
+    if (lang !== null && !isLocaleCode(lang)) {
+        return jsonResponse({ error: texts.errors.invalidLanguage }, 400)
+    }
+
     const ioc = urlObject.searchParams.get("ioc")
 
     if (!ioc) {
-        return jsonResponse({ error: TEXTS_GENERAL.errors.missingIoc }, 400)
+        return jsonResponse({ error: texts.errors.missingIoc }, 400)
     }
 
     const iocType = resolveIocType(ioc)
 
     if (!iocType) {
-        return jsonResponse({ error: TEXTS_GENERAL.errors.invalidIoc }, 400)
+        return jsonResponse({ error: texts.errors.invalidIoc }, 400)
     }
 
     const rawModel = urlObject.searchParams.get("model") ?? ""
@@ -59,15 +66,15 @@ export const GET = (async (context) => {
     const requestKeys = resolveRequestApiKeys(request, OPENROUTER_API_KEY || '')
 
     if (!site) {
-        return jsonResponse({ error: TEXTS_GENERAL.errors.siteConfiguration }, 500)
+        return jsonResponse({ error: texts.errors.siteConfiguration }, 500)
     }
 
     try {
-        const toolResult = await analyzeIocByType(iocType, ioc, requestKeys, request.signal)
+        const toolResult = await analyzeIocByType(iocType, ioc, requestKeys, request.signal, texts)
         const meta = createAnalysisMeta(toolResult, resolvedModel)
 
         if (toolResult.error) {
-            return jsonResponse({ ...toClientError(toolResult.error), meta }, 500)
+            return jsonResponse({ ...toClientError(toolResult.error, texts), meta }, 500)
         }
 
         if (!meta.hasEvidence) {
@@ -76,6 +83,7 @@ export const GET = (async (context) => {
         }
 
         const stream = createOpenRouterStream({
+            locale,
             iocType,
             meta,
             apiKey: requestKeys.openRouterKey,
@@ -88,6 +96,6 @@ export const GET = (async (context) => {
             headers: streamHeaders
         })
     } catch (error: unknown) {
-        return jsonResponse(toClientError(error), 500)
+        return jsonResponse(toClientError(error, texts), 500)
     }
 }) satisfies APIRoute;

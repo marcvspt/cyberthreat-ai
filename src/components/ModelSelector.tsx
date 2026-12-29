@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import type { AiModel } from '@/lib/types/model.ts';
 
 type ModelSelectorProps = {
@@ -9,10 +9,11 @@ type ModelSelectorProps = {
 };
 
 export default function ModelSelector({ loading, selectedModel, onModelChange, models }: ModelSelectorProps) {
+    const { texts } = useLocaleDict();
     return (
         <div className="flex w-full min-w-0 flex-col gap-2 min-[420px]:flex-row min-[420px]:items-center sm:w-80">
             <label htmlFor="analysis-model" className="shrink-0 text-sm text-slate-300">
-                {TEXTS_GENERAL.search.modelLabel}
+                {texts.search.modelLabel}
             </label>
             <select
                 id="analysis-model"

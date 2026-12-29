@@ -14,9 +14,48 @@ test('El índice apunta al sitemap del dominio configurado', async () => {
     ]);
 });
 
-test('El sitemap incluye únicamente las tres páginas públicas', async () => {
-    const expected = ['/', '/guide/', '/privacy/'].map(path => new URL(path, config.site).href);
+test('El sitemap incluye únicamente las seis páginas localizadas', async () => {
+    const expected = ['/es', '/es/guide', '/es/privacy', '/en', '/en/guide', '/en/privacy'].map(path => new URL(path, config.site).href);
     assert.deepEqual(await locations('sitemap-0.xml'), expected.sort());
+});
+
+function attributes(tag) {
+    const pairs = tag.matchAll(/([\w-]+)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g);
+    return Object.fromEntries(Array.from(pairs, ([, key, double, single, bare]) => [key, double ?? single ?? bare]));
+}
+
+test('Las seis páginas declaran su idioma, canónica, traducciones y tarjeta social', async () => {
+    for (const locale of ['es', 'en']) {
+        const image = new URL(locale === 'en' ? '/social-en.png' : '/social.png', config.site).href;
+        for (const suffix of ['', '/guide', '/privacy']) {
+            const path = `/${locale}${suffix}`;
+            const html = await readFile(new URL(`../dist${path}/index.html`, import.meta.url), 'utf8');
+            const head = html.split('</head>', 1)[0];
+            const links = (head.match(/<link\b[^>]*>/g) ?? []).map(attributes);
+            const meta = (head.match(/<meta\b[^>]*>/g) ?? []).map(attributes);
+            const canonical = new URL(path, config.site).href;
+            assert.equal(attributes(head.match(/<html\b[^>]*>/)?.[0] ?? '').lang, locale, path);
+            assert.deepEqual(links.filter(link => link.rel === 'canonical').map(link => link.href), [canonical], path);
+            for (const code of ['es', 'en', 'x-default']) {
+                const expected = new URL(`/${code === 'x-default' ? 'es' : code}${suffix}`, config.site).href;
+                const matches = links.filter(link => link.rel === 'alternate' && link.hreflang === code);
+                assert.deepEqual(matches.map(link => link.href), [expected], `${path} hreflang=${code}`);
+            }
+            assert.equal(meta.find(tag => tag.property === 'og:url')?.content, canonical, path);
+            assert.equal(meta.find(tag => tag.property === 'og:image')?.content, image, path);
+            assert.equal(meta.find(tag => tag.name === 'twitter:image')?.content, image, path);
+        }
+    }
+});
+
+test('Las rutas anteriores tienen una redirección permanente a su página canónica', async () => {
+    const pages = await locations('sitemap-0.xml');
+    for (const [path, destination] of [['/guia', '/es/guide'], ['/privacidad', '/es/privacy'], ['/guide', '/es/guide'], ['/privacy', '/es/privacy']]) {
+        const redirect = config.redirects?.[path];
+        assert.equal(redirect?.status, 301, path);
+        assert.equal(redirect?.destination, destination, path);
+        assert.ok(pages.includes(new URL(destination, config.site).href), destination);
+    }
 });
 
 function assertPng(bytes, width, height) {
@@ -28,6 +67,7 @@ function assertPng(bytes, width, height) {
 
 test('Las imágenes sociales y de iOS tienen las dimensiones anunciadas', async () => {
     assertPng(await readFile(new URL('../dist/social.png', import.meta.url)), 1200, 630);
+    assertPng(await readFile(new URL('../dist/social-en.png', import.meta.url)), 1200, 630);
     assertPng(await readFile(new URL('../dist/apple-touch-icon.png', import.meta.url)), 180, 180);
 });
 

@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { EMPTY_KEYS } from '@/lib/ui/useApiKeys.ts';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
@@ -10,34 +10,34 @@ type ApiKeysModalProps = {
     onClose: () => void;
 };
 
-const KEY_CONFIG = [
-    {
-        id: 'openrouter' as const,
-        label: TEXTS_GENERAL.brands.openrouter,
-        placeholder: TEXTS_GENERAL.settings.openRouterKeyPlaceholder,
-        hint: TEXTS_GENERAL.settings.openRouterKeyHint,
-    },
-    {
-        id: 'virustotal' as const,
-        label: TEXTS_GENERAL.brands.virustotal,
-        placeholder: TEXTS_GENERAL.settings.virusTotalKeyPlaceholder,
-        hint: TEXTS_GENERAL.settings.virusTotalKeyHint,
-    },
-    {
-        id: 'abuseipdb' as const,
-        label: TEXTS_GENERAL.brands.abuseipdb,
-        placeholder: TEXTS_GENERAL.settings.abuseIpDbKeyPlaceholder,
-        hint: TEXTS_GENERAL.settings.abuseIpDbKeyHint,
-    },
-    {
-        id: 'polyswarm' as const,
-        label: TEXTS_GENERAL.brands.polyswarm,
-        placeholder: TEXTS_GENERAL.settings.polySwarmKeyPlaceholder,
-        hint: TEXTS_GENERAL.settings.polySwarmKeyHint,
-    },
-] as const;
-
 export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKeysModalProps) {
+    const { texts } = useLocaleDict();
+    const KEY_CONFIG = [
+        {
+            id: 'openrouter' as const,
+            label: texts.brands.openrouter,
+            placeholder: texts.settings.openRouterKeyPlaceholder,
+            hint: texts.settings.openRouterKeyHint,
+        },
+        {
+            id: 'virustotal' as const,
+            label: texts.brands.virustotal,
+            placeholder: texts.settings.virusTotalKeyPlaceholder,
+            hint: texts.settings.virusTotalKeyHint,
+        },
+        {
+            id: 'abuseipdb' as const,
+            label: texts.brands.abuseipdb,
+            placeholder: texts.settings.abuseIpDbKeyPlaceholder,
+            hint: texts.settings.abuseIpDbKeyHint,
+        },
+        {
+            id: 'polyswarm' as const,
+            label: texts.brands.polyswarm,
+            placeholder: texts.settings.polySwarmKeyPlaceholder,
+            hint: texts.settings.polySwarmKeyHint,
+        },
+    ] as const;
     const [persist, setPersist] = useState(remember);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [draft, setDraft] = useState<ApiKeys>(keys);
@@ -68,7 +68,7 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
     };
 
     const handleClear = () => {
-        if (!window.confirm(TEXTS_GENERAL.settings.confirm)) return;
+        if (!window.confirm(texts.settings.confirm)) return;
         onSave(EMPTY_KEYS, false);
         close();
     };
@@ -90,14 +90,14 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
             <div>
                 <header className="flex items-center justify-between border-b border-primary/20 bg-primary/10 px-4 py-4 sm:px-6">
                     <div>
-                        <p className="text-sm text-secondary/90">{TEXTS_GENERAL.settings.title}</p>
-                        <h2 id="api-keys-title" className="text-lg font-semibold text-white">{TEXTS_GENERAL.settings.apiKeysTitle}</h2>
+                        <p className="text-sm text-secondary/90">{texts.settings.title}</p>
+                        <h2 id="api-keys-title" className="text-lg font-semibold text-white">{texts.settings.apiKeysTitle}</h2>
                     </div>
                     <button
                         type="button"
                         onClick={close}
                         className="rounded-full border border-white/10 bg-white/5 p-3.5 text-slate-300 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
-                        aria-label={TEXTS_GENERAL.common.close}
+                        aria-label={texts.common.close}
                     >
                         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
                             <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
@@ -107,7 +107,7 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
 
                 <div className="space-y-4 p-4 sm:p-6">
                     <p id="api-keys-description" className="rounded-2xl border border-primary/20 bg-primary/8 px-4 py-3 text-sm leading-5 text-slate-300">
-                        {TEXTS_GENERAL.settings.keysStorageNotice}
+                        {texts.settings.keysStorageNotice}
                     </p>
 
                     {KEY_CONFIG.map(({ id, label, placeholder, hint }) => (
@@ -117,7 +117,7 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
                                     htmlFor={`key-${id}`}
                                     className="text-base font-semibold text-secondary"
                                 >
-                                    {label} · {draft[id].trim() ? TEXTS_GENERAL.settings.custom : TEXTS_GENERAL.settings.server}
+                                    {label} · {draft[id].trim() ? texts.settings.custom : texts.settings.server}
                                 </label>
                                 <span id={`key-${id}-hint`} className="text-xs text-slate-300">{hint}</span>
                             </div>
@@ -137,7 +137,7 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
                                     type="button"
                                     onClick={() => toggleVisible(id)}
                                     className="absolute right-0 top-1/2 -translate-y-1/2 rounded-lg p-3.5 text-slate-400 transition hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-secondary"
-                                    aria-label={TEXTS_GENERAL.settings.keyVisibility(label, Boolean(visible[id]))}
+                                    aria-label={texts.settings.keyVisibility(label, Boolean(visible[id]))}
                                 >
                                     {visible[id] ? (
                                         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-2">
@@ -157,9 +157,9 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
                     <label className="flex min-h-11 items-center gap-3 text-sm">
                         <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={persist}
                             onChange={event => setPersist(event.currentTarget.checked)} />
-                        {TEXTS_GENERAL.settings.remember}
+                        {texts.settings.remember}
                     </label>
-                    <p className="text-sm text-slate-300">{persist ? TEXTS_GENERAL.settings.warning : TEXTS_GENERAL.settings.temporary}</p>
+                    <p className="text-sm text-slate-300">{persist ? texts.settings.warning : texts.settings.temporary}</p>
                 </div>
 
                 <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/20 bg-primary/5 px-4 py-4 sm:px-6">
@@ -168,7 +168,7 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
                         onClick={handleClear}
                         className="min-h-11 text-sm text-danger-title underline-offset-2 transition hover:text-slate-200 hover:underline"
                     >
-                        {TEXTS_GENERAL.settings.clearKeys}
+                        {texts.settings.clearKeys}
                     </button>
                     <div className="flex flex-wrap gap-3">
                         <button
@@ -176,14 +176,14 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
                             onClick={close}
                             className="action"
                         >
-                            {TEXTS_GENERAL.common.cancel}
+                            {texts.common.cancel}
                         </button>
                         <button
                             type="button"
                             onClick={handleSave}
                             className="min-h-11 rounded-xl bg-primary px-5 font-semibold text-slate-950 hover:bg-secondary"
                         >
-                            {TEXTS_GENERAL.common.save}
+                            {texts.common.save}
                         </button>
                     </div>
                 </footer>

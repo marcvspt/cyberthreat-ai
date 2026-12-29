@@ -1,9 +1,9 @@
-import { lazy, memo, Suspense, useRef } from 'react';
+import { lazy, memo, Suspense, useMemo, useRef } from 'react';
 import type { ComponentType } from 'react';
 import ReportActions from '@/components/ReportActions.tsx';
 import AlertBox from '@/components/AlertBox.tsx';
 import { EXTERNAL_RESOURCES } from '@/lib/links.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { readVerdict } from '@/lib/ui/verdict.ts';
 import type { AnalyzeIoCMeta, StreamStatus } from '@/lib/types/analysis.ts';
 
@@ -23,16 +23,16 @@ const sourceLinks = [
     EXTERNAL_RESOURCES.polyswarm,
     EXTERNAL_RESOURCES.robtex,
 ];
-const numberFormat = new Intl.NumberFormat('es-MX');
-const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'medium' });
 
 const SourceEvidence = memo(function SourceEvidence({ meta }: { meta: AnalyzeIoCMeta }) {
+    const { locale, texts } = useLocaleDict();
+    const numberFormat = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-MX');
     const warnings = meta.warnings ?? [];
     if (!meta.sources.length && !warnings.length) return null;
 
     return (
         <section aria-labelledby="analysis-sources-title" className="space-y-3">
-            <h3 id="analysis-sources-title" className="font-semibold text-white">{TEXTS_GENERAL.results.sourcesTitle}</h3>
+            <h3 id="analysis-sources-title" className="font-semibold text-white">{texts.results.sourcesTitle}</h3>
             {meta.sources.length > 0 && (
                 <ul className={meta.sources.length > 1 ? 'grid gap-3 sm:grid-cols-2' : 'max-w-2xl'}>
                     {meta.sources.map(({ name, metrics }) => {
@@ -45,7 +45,7 @@ const SourceEvidence = memo(function SourceEvidence({ meta }: { meta: AnalyzeIoC
                                     </span>
                                     {source ? (
                                         <a className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4" href={source.href} target="_blank" rel="noopener noreferrer">
-                                            {name} <span aria-hidden="true">↗</span><span className="sr-only"> ({TEXTS_GENERAL.common.newTab})</span>
+                                            {name} <span aria-hidden="true">↗</span><span className="sr-only"> ({texts.common.newTab})</span>
                                         </a>
                                     ) : name}
                                 </h4>
@@ -54,7 +54,7 @@ const SourceEvidence = memo(function SourceEvidence({ meta }: { meta: AnalyzeIoC
                                         <div key={label} className="flex justify-between gap-3">
                                             <dt>{label}</dt>
                                             <dd className="font-mono font-semibold tabular-nums wrap-anywhere">
-                                                {typeof value === 'number' ? numberFormat.format(value) : value ? TEXTS_GENERAL.common.yes : TEXTS_GENERAL.common.no}
+                                                {typeof value === 'number' ? numberFormat.format(value) : value ? texts.common.yes : texts.common.no}
                                             </dd>
                                         </div>
                                     ))}
@@ -84,15 +84,21 @@ const AnalysisMarkdown = lazy<ComponentType<{ data: string; streaming: boolean }
     .catch(() => ({ default: PlainAnalysisText })));
 
 export default function AIResponsePanel({ startedAt, onRepeat, data, error, loading, status, meta }: AIResponsePanelProps) {
-    const results = TEXTS_GENERAL.results;
+    const { locale, texts } = useLocaleDict();
+    const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-MX', {
+        dateStyle: 'medium', timeStyle: 'medium',
+    }), [locale]);
+    const results = texts.results;
     const heading = useRef<HTMLHeadingElement>(null);
 
     if (status === 'idle') return null;
     const summary = readVerdict(data, status);
     const verdict = summary?.label.toLowerCase();
     const body = summary?.body ?? data;
-    const accent = verdict === 'malicioso' ? 'border-danger' : verdict === 'sospechoso' ? 'border-warning'
-        : verdict === 'benigno' ? 'border-emerald-400' : 'border-secondary';
+    const accent = verdict === 'malicioso' || verdict === 'malicious' ? 'border-danger'
+        : verdict === 'sospechoso' || verdict === 'suspicious' ? 'border-warning'
+        : verdict === 'benigno' || verdict === 'benign' ? 'border-emerald-400'
+        : 'border-secondary';
 
     return (
         <section
@@ -110,7 +116,7 @@ export default function AIResponsePanel({ startedAt, onRepeat, data, error, load
                         className={`h-2.5 w-2.5 shrink-0 rounded-full ${loading ? 'bg-primary motion-safe:animate-pulse' : 'bg-secondary'}`}
                         aria-hidden="true"
                     />
-                    <span>{TEXTS_GENERAL.status.messages[status]}</span>
+                    <span>{texts.status.messages[status]}</span>
                 </div>
 
                 {error && (
@@ -129,7 +135,7 @@ export default function AIResponsePanel({ startedAt, onRepeat, data, error, load
                         </div>
                         <div>
                             <dt className="font-semibold text-secondary">{results.typeLabel}</dt>
-                            <dd>{meta.type}</dd>
+                            <dd>{meta.type === 'domain' ? texts.search.domain : meta.type}</dd>
                         </div>
                         {meta.hasEvidence && (
                             <div className="min-w-0">

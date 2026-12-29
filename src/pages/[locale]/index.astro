@@ -1,0 +1,29 @@
+---
+import { getLocaleDict, resolveLocale, LOCALES } from '@/lib/i18n/locale.ts';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import App from '@/components/App.tsx';
+import Signal from '@/assets/signal.svg';
+
+export const prerender = true;
+export function getStaticPaths() {
+    return LOCALES.map(locale => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const texts = getLocaleDict(locale);
+---
+<BaseLayout page="home" title={texts.home.seo}>
+    <main id="main" class="shell py-10 sm:py-16" tabindex="-1">
+        <div class="mb-8 flex items-center justify-between gap-4">
+            <div>
+                <h1 class="max-w-[21ch] text-[clamp(1.75rem,8.5vw,2.25rem)] wrap-anywhere leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl">
+                    {texts.home.title}
+                </h1>
+                <p class="mt-4 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">{texts.search.description}</p>
+            </div>
+            <Signal aria-hidden="true" class="hidden w-[31%] shrink-0 md:block" />
+        </div>
+        <noscript>{texts.home.noScript}</noscript>
+        <App locale={locale} client:load />
+    </main>
+</BaseLayout>

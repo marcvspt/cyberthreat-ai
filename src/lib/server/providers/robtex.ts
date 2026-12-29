@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
 import { ProviderError } from '@/lib/server/errors.ts';
 import { collectMetrics, fetchProviderJson } from '@/lib/server/providers/fetcher.ts';
 
@@ -21,30 +21,29 @@ function rankValue(value: z.infer<typeof ranking>) {
     return position != null && position > 0 ? position : undefined;
 }
 
-export function normalizeRobtex(payload: unknown) {
+export function normalizeRobtex(payload: unknown, labels = es.results.metrics) {
     const report = reportSchema.safeParse(payload);
     if (!report.success || report.data.status === 'error') {
         throw new ProviderError('ioc', 'Robtex', 'api_unavailable');
     }
     const { majestic, tranco, majestic_rank, tranco_rank } = report.data;
-    const labels = TEXTS_GENERAL.results.metrics;
     return collectMetrics({
         [labels.majesticRank]: rankValue(majestic_rank) ?? rankValue(majestic),
         [labels.trancoRank]: rankValue(tranco_rank) ?? rankValue(tranco),
     });
 }
 
-async function fetchRobtexReport(baseUrl: string, domain: string, signal: AbortSignal) {
+async function fetchRobtexReport(baseUrl: string, domain: string, signal: AbortSignal, texts = es) {
     const url = new URL(baseUrl);
     url.searchParams.set('hostname', domain);
     const payload = await fetchProviderJson('Robtex', url, { signal });
-    return normalizeRobtex(payload);
+    return normalizeRobtex(payload, texts.results.metrics);
 }
 
-export async function fetchRobtexDomain(domain: string, signal: AbortSignal) {
+export async function fetchRobtexDomain(domain: string, signal: AbortSignal, texts = es) {
     const results = await Promise.allSettled([
-        fetchRobtexReport(ROBTEX_API_REPUTATION, domain, signal),
-        fetchRobtexReport(ROBTEX_API_RANKING, domain, signal),
+        fetchRobtexReport(ROBTEX_API_REPUTATION, domain, signal, texts),
+        fetchRobtexReport(ROBTEX_API_RANKING, domain, signal, texts),
     ])
     const [repResult, rankResult] = results
 

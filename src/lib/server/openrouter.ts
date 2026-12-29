@@ -1,3 +1,4 @@
+import { getLocaleDict } from '@/lib/i18n/locale.ts';
 import { SITE_DATA } from '@/lib/site.ts';
 import { ProviderError, toClientError } from '@/lib/server/errors.ts';
 import { buildAnalysisMessages } from '@/lib/server/prompts/analysis.ts';
@@ -23,7 +24,7 @@ async function fetchOpenRouter(params: OpenRouterStreamParams, signal: AbortSign
         },
         body: JSON.stringify({
             model: meta.model,
-            messages: buildAnalysisMessages(iocType, meta),
+            messages: buildAnalysisMessages(iocType, meta, params.locale),
             temperature: 0.2,
             max_tokens: 700,
             stream: true,
@@ -58,6 +59,7 @@ export function createOpenRouterStream(params: OpenRouterStreamParams) {
             controller.enqueue(encoder.encode(createSseEvent('meta', params.meta)));
             let routedModelSent = false;
             let receivedContent = false;
+            let incomplete: 'token_limit' | 'content_filter' | undefined;
 
             try {
                 const body = await fetchOpenRouter(params, signal);
@@ -66,7 +68,8 @@ export function createOpenRouterStream(params: OpenRouterStreamParams) {
 
                     const payload = data.trim();
                     if (payload === '[DONE]') {
-                        if (!receivedContent) throw new ProviderError('ai', 'OpenRouter', 'model_error');
+                        if (incomplete) throw new ProviderError('ai', 'OpenRouter', incomplete);
+                        if (!receivedContent) throw new ProviderError('ai', 'OpenRouter', 'empty_response');
                         controller.enqueue(encoder.encode(createSseEvent('done', { done: true })));
                         controller.close();
                         return;
@@ -77,6 +80,9 @@ export function createOpenRouterStream(params: OpenRouterStreamParams) {
                     if (parsed?.error || choice?.finish_reason === 'error') {
                         throw new ProviderError('ai', 'OpenRouter', 'model_error');
                     }
+
+                    if (choice?.finish_reason === 'length') incomplete = 'token_limit';
+                    if (choice?.finish_reason === 'content_filter') incomplete = 'content_filter';
 
                     if (!routedModelSent && typeof parsed?.model === 'string' && parsed.model) {
                         routedModelSent = true;
@@ -96,7 +102,7 @@ export function createOpenRouterStream(params: OpenRouterStreamParams) {
                     const providerError = error instanceof ProviderError
                         ? error
                         : new ProviderError('ai', 'OpenRouter', 'api_unavailable');
-                    controller.enqueue(encoder.encode(createSseEvent('error', toClientError(providerError))));
+                    controller.enqueue(encoder.encode(createSseEvent('error', toClientError(providerError, getLocaleDict(params.locale)))));
                     controller.close();
                 }
             } finally {

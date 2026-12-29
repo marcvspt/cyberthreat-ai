@@ -10,7 +10,10 @@ import { normalizeRobtex } from '@/lib/server/providers/robtex.ts';
 import { normalizeVirusTotal } from '@/lib/server/providers/virustotal.ts';
 import { createAnalysisMeta, createNoDataStream } from '@/lib/server/sse.ts';
 import { readSse } from '@/lib/sse.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
+import { en } from '@/lib/i18n/en.ts';
+import { getLinks } from '@/lib/links.ts';
+import { isLocaleCode, resolveLocale } from '@/lib/i18n/locale.ts';
 import type { IocAnalysisResult, OpenRouterStreamParams } from '@/lib/types/analysis.ts';
 import { IOC_EXAMPLES } from '@/lib/catalog/ioc-examples.ts';
 import { detectHashType, detectIocType } from '@/lib/validation/ioc.ts';
@@ -37,7 +40,7 @@ test('el resumen no infiere clasificaciones o confianza a partir de texto libre'
     assert.equal(result?.body, body);
 });
 
-const metricLabels = TEXTS_GENERAL.results.metrics;
+const metricLabels = es.results.metrics;
 const analysis: IocAnalysisResult = {
     ioc: '192.0.2.1',
     type: 'IPv4',
@@ -211,7 +214,7 @@ test('los ejemplos del formulario corresponden a los seis formatos admitidos', (
         else if (type === 'ip') assert.equal(label, value.includes(':') ? 'IPv6' : 'IPv4');
         else {
             assert.equal(type, 'domain');
-            assert.equal(label, TEXTS_GENERAL.search.domain);
+            assert.equal(label, es.search.domain);
         }
     }
     for (const value of ['  ', 'https://example.org', 'example.org/path']) {
@@ -220,8 +223,42 @@ test('los ejemplos del formulario corresponden a los seis formatos admitidos', (
 });
 
 test('la interfaz muestra la espera solo para un 429 con tiempo válido', () => {
-    const payload = { error: TEXTS_GENERAL.errors.rateLimitError, retryAfterSeconds: 12 };
-    assert.equal(buildHttpErrorMessage(429, payload), TEXTS_GENERAL.results.retry(12));
+    const payload = { error: es.errors.rateLimitError, retryAfterSeconds: 12 };
+    assert.equal(buildHttpErrorMessage(429, payload), es.results.retry(12));
     assert.equal(buildHttpErrorMessage(500, payload), payload.error);
     assert.equal(buildHttpErrorMessage(429, { ...payload, retryAfterSeconds: -1 }), payload.error);
 });
+
+test('las rutas y las etiquetas dependen del idioma de cada solicitud', async () => {
+    assert.equal(resolveLocale(null), 'es');
+    assert.equal(isLocaleCode('fr'), false);
+    assert.equal(getLinks('en').PAGES.guide.href, '/en/guide');
+    assert.equal(getLinks('es').PAGES.privacy.href, '/es/privacy');
+    assert.equal(normalizeRobtex({ majestic: 42 }, en.results.metrics)[0].label, 'Majestic rank');
+    const { warnings } = await fetchAllSources([{ name: 'Test', fetch: async () => [] }], new AbortController().signal, en);
+    assert.equal(warnings[0].message, en.errors.sourceNotFound('Test'));
+    assert.equal(buildHttpErrorMessage(429, { retryAfterSeconds: 5 }, en), en.results.retry(5));
+    assert.deepEqual(readVerdict('**Verdict:** Insufficient evidence\n**Confidence:** Low\nDetails', 'done'),
+        { label: 'Insufficient evidence', confidence: 'Low', body: 'Details' });
+});
+
+for (const [reason, errorType, message] of [
+    ['length', 'token_limit', en.errors.tokenLimit],
+    ['content_filter', 'content_filter', en.errors.contentFilter],
+    ['stop', 'empty_response', en.errors.emptyResponse],
+    ['error', 'model_error', en.errors.modelError],
+] as const) {
+    test(`OpenRouter distingue ${errorType} sin exponer el contenido del proveedor`, async context => {
+        context.mock.method(globalThis, 'fetch', async (_url: URL, init: RequestInit) => {
+            assert.match(JSON.parse(String(init.body)).messages[0].content, /Respond in English/);
+            const delta = { reasoning: 'privado', content: reason === 'length' ? 'Partial' : '' };
+            const frame = { model: 'test/model', choices: [{ delta, finish_reason: reason }] };
+            return new Response(`data: ${JSON.stringify(frame)}\n\ndata: [DONE]\n\n`);
+        });
+        const events = await collectEvents(createOpenRouterStream({ ...openRouterParams(), locale: 'en' }));
+        assert.equal(events.at(-1)?.event, 'error');
+        assert.deepEqual(events.at(-1)?.payload, { stage: 'ai', errorType, error: message });
+        assert.ok(!events.some(({ event }) => event === 'done'));
+        assert.doesNotMatch(JSON.stringify(events), /privado/);
+    });
+}

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLocaleDict, resolveLocale, LOCALES } from '@/lib/i18n/locale.ts';
+import { getLinks } from '@/lib/links.ts';
+
+export const prerender = true;
+export function getStaticPaths() {
+    return LOCALES.map(locale => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const texts = getLocaleDict(locale);
+const { PAGES } = getLinks(locale);
+
+const { description, sections } = texts.guide;
+const title = PAGES.guide.label;
+---
+<BaseLayout page="guide" title={title} description={description}>
+    <main id="main" tabindex="-1" class="shell py-12">
+        <h1 class="text-4xl font-bold">{title}</h1>
+        <p class="mt-4 mb-6 text-lg text-slate-300">{description}</p>
+        {sections.map(([question, answer]) => (
+            <details>
+                <summary>{question}</summary>
+                <p class="leading-7">{answer}</p>
+            </details>
+        ))}
+        <a class="action mt-8" href={PAGES.home.href}>{texts.common.back}</a>
+    </main>
+</BaseLayout>

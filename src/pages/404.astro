@@ -1,12 +1,16 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
-import { PAGES } from '@/lib/links.ts';
+import { getLocaleDict, resolveLocale } from '@/lib/i18n/locale.ts';
+import { getLinks } from '@/lib/links.ts';
+
+const locale = resolveLocale(Astro.url.pathname.split('/')[1]);
+const texts = getLocaleDict(locale);
+const { PAGES } = getLinks(locale);
 ---
-<BaseLayout title={TEXTS_GENERAL.common.notFound} noindex>
+<BaseLayout title={texts.common.notFound} noindex>
     <main id="main" tabindex="-1" class="shell py-20 text-center">
         <p class="text-6xl font-bold text-primary">404</p>
-        <h1 class="my-6 text-3xl font-semibold">{TEXTS_GENERAL.common.notFound}</h1>
-        <a class="action" href={PAGES.home.href}>{TEXTS_GENERAL.common.back}</a>
+        <h1 class="my-6 text-3xl font-semibold">{texts.common.notFound}</h1>
+        <a class="action" href={PAGES.home.href}>{texts.common.back}</a>
     </main>
 </BaseLayout>

@@ -1,8 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { detectIocType, detectHashType } from '@/lib/validation/ioc.ts';
-import { PAGES } from '@/lib/links.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
-import { AVAILABLE_MODELS } from '@/lib/catalog/models.ts';
+import { getLinks } from '@/lib/links.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
+import { getModels } from '@/lib/catalog/models.ts';
 import ApiKeysSettingsButton from '@/components/ApiKeysSettingsButton.tsx';
 import IoCInputField from '@/components/IoCInputField.tsx';
 import IocTypeChips from '@/components/IocTypeChips.tsx';
@@ -18,23 +18,24 @@ type IoCSearchFormProps = {
     onModelChange: (model: string) => void;
 };
 
-const { search, common } = TEXTS_GENERAL;
-
-function describeFormat(value: string) {
+function describeFormat(value: string, domain: string) {
     switch (detectIocType(value)) {
         case 'ip': return value.includes(':') ? 'IPv6' : 'IPv4';
-        case 'domain': return search.domain;
+        case 'domain': return domain;
         case 'hash': return detectHashType(value)?.toUpperCase().replace('SHA', 'SHA-');
     }
 }
 
 export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCustomKeys, onOpenSettings, selectedModel, onModelChange }: IoCSearchFormProps) {
+    const { locale, texts } = useLocaleDict();
+    const { search, common } = texts;
+    const { PAGES } = getLinks(locale);
     const input = useRef<HTMLInputElement>(null);
     const [ready, setReady] = useState(false);
     useEffect(() => setReady(true), []);
     const [value, setValue] = useState('');
     const [submitted, setSubmitted] = useState(false);
-    const format = value.trim() && describeFormat(value);
+    const format = value.trim() && describeFormat(value, search.domain);
     const invalid = submitted && !format;
 
     function fill(example: string) {
@@ -73,7 +74,7 @@ export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCus
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <IocTypeChips onSelect={fill} />
-                    <ModelSelector loading={loading} selectedModel={selectedModel} onModelChange={onModelChange} models={AVAILABLE_MODELS} />
+                    <ModelSelector loading={loading} selectedModel={selectedModel} onModelChange={onModelChange} models={getModels(texts)} />
                 </div>
             </fieldset>
             <p id="ioc-notice" className="mt-4 border-t border-line pt-4 text-sm leading-6 text-slate-300">

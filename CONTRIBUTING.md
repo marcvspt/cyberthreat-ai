@@ -1,6 +1,6 @@
 # Guía de contribución
 
-Gracias por contribuir a CyberThreat AI, la aplicación para analizar indicadores de compromiso con fuentes CTI y generar un veredicto en español mediante OpenRouter. Esta guía describe cómo preparar tus cambios y escribir mensajes de commit consistentes.
+Gracias por contribuir a CyberThreat AI, la aplicación para analizar indicadores de compromiso con fuentes CTI y generar un veredicto en español o inglés mediante OpenRouter. Esta guía describe cómo preparar tus cambios y escribir mensajes de commit consistentes.
 
 ## Preparar una contribución
 
@@ -16,12 +16,12 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 
 ## Convenciones del proyecto
 
-- Escribe las rutas públicas y los nombres de archivo de las páginas en inglés y en minúsculas. Separa las palabras con guiones y centraliza los enlaces en `PAGES` de `src/lib/links.ts`.
+- Escribe las rutas públicas y los nombres de archivo de las páginas en inglés y en minúsculas. Separa las palabras con guiones y centraliza los enlaces en `getLinks(locale).PAGES` de `src/lib/links.ts`.
 - Mantén Astro con salida `server`, componentes Astro para la estructura e islas React para la interacción y la respuesta progresiva. La configuración actual usa el adaptador Netlify; el README describe también el despliegue realizado en un VPS con Dokploy. Revisa el adaptador y el runtime antes de proponer cambios de despliegue.
 - Separa proveedores en `src/lib/server/providers/`, análisis por tipo en `src/lib/server/analysis/` y orquestación en `src/lib/server/analysis.ts`. HTTP, resolución de solicitudes, SSE, OpenRouter y prompt tienen módulos propios en `src/lib/server/`. El cliente y hooks viven en `src/lib/ui/`; no deben importar código de servidor. Reutiliza `src/lib/validation/ioc.ts` y los tipos del archivo concreto en `src/lib/types/`.
 - Conserva IPv4, IPv6, dominios y hashes MD5, SHA1 y SHA256. Distingue ausencia de datos, errores críticos y advertencias por fuente para mantener el análisis parcial.
 - Si cambias el streaming, revisa productor y consumidor. Conserva los eventos SSE `meta`, `model`, `chunk`, `done` y `error`, o actualiza de forma coordinada el contrato, los tipos, la UI y la documentación.
-- Gestiona modelos desde `src/lib/catalog/models.ts`, incluyendo selección persistida y fallback. Los textos propios viven en `TEXTS_GENERAL` de `src/lib/texts.ts`, agrupados por sección y con etiquetas visibles en español. Marca e idioma en `src/lib/site.ts`; enlaces con `id`, `label`, `href` en `src/lib/links.ts`. Usa alias con extensión real explícita, imports al archivo concreto y estilos compartidos.
+- Gestiona modelos desde `src/lib/catalog/models.ts`, incluyendo selección persistida y fallback. Actualiza ambos diccionarios en `src/lib/i18n/` y conserva el idioma de la página en los enlaces y en `lang` al consultar la API. Mantén los enlaces en `src/lib/links.ts`. Usa alias con extensión real explícita, imports al archivo concreto y estilos compartidos.
 - Declara las variables con `envField` en `astro.config.mjs` e importa secretos únicamente desde `astro:env/server`. Conserva las claves propias enviadas por cabeceras y el fallback a las claves del servidor; no expongas ni registres sus valores.
 - Mantén las respuestas HTTP 429 y sus cabeceras. El límite de solicitudes usa memoria por proceso y no comparte contadores entre instancias.
 

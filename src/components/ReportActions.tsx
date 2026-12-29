@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import type { AnalyzeIoCMeta } from '@/lib/types/analysis.ts';
 
 type Props = {
@@ -10,10 +10,11 @@ type Props = {
 };
 
 export default function ReportActions({ meta, data, startedAt, onRepeat }: Props) {
+    const { texts } = useLocaleDict();
     const [notice, setNotice] = useState('');
     const [manualCopy, setManualCopy] = useState<{ value: string } | null>(null);
     const copyField = useRef<HTMLTextAreaElement>(null);
-    const { results } = TEXTS_GENERAL;
+    const { results } = texts;
 
     useEffect(() => {
         if (!manualCopy) return;
@@ -37,7 +38,7 @@ export default function ReportActions({ meta, data, startedAt, onRepeat }: Props
         const evidence = meta.sources.map(({ name, metrics }) => [
             name,
             ...metrics.map(({ label, value }) => {
-                const display = typeof value === 'number' ? value : value ? TEXTS_GENERAL.common.yes : TEXTS_GENERAL.common.no;
+                const display = typeof value === 'number' ? value : value ? texts.common.yes : texts.common.no;
                 return `- ${label}: ${display}`;
             }),
         ].join('\n'));

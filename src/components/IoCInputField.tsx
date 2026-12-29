@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import type { Ref } from 'react';
 
 type Props = {
@@ -10,6 +10,7 @@ type Props = {
 };
 
 export default function IoCInputField({ inputRef, value, invalid, onChange, onClear }: Props) {
+    const { texts } = useLocaleDict();
     return (
         <div className="relative min-w-0 flex-1">
             <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary/80">
@@ -25,7 +26,7 @@ export default function IoCInputField({ inputRef, value, invalid, onChange, onCl
                 aria-describedby="ioc-feedback ioc-examples ioc-notice"
                 className="h-14 w-full rounded-xl border border-control bg-background-dark px-12 font-mono text-base placeholder:font-sans placeholder:text-slate-400 aria-invalid:border-danger"
                 type="text"
-                placeholder={TEXTS_GENERAL.search.iocPlaceholder}
+                placeholder={texts.search.iocPlaceholder}
                 id="ioc-input"
                 autoComplete="off"
                 autoCapitalize="none"
@@ -34,7 +35,7 @@ export default function IoCInputField({ inputRef, value, invalid, onChange, onCl
             />
             {value && (
                 <button type="button" className="absolute top-1.5 right-1 size-11 rounded-lg text-2xl text-slate-300 hover:bg-white/10"
-                    aria-label={TEXTS_GENERAL.search.clear} onClick={onClear}>×</button>
+                    aria-label={texts.search.clear} onClick={onClear}>×</button>
             )}
         </div>
     );

@@ -1,40 +1,48 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
+import { getLocaleDict, type LocaleCode } from '@/lib/i18n/locale.ts';
 import type { LinkItem, SocialLinkItem } from '@/lib/types/site.ts';
 
-export const HEADER_LINKS = {
-    repository: { id: 'repository', label: TEXTS_GENERAL.header.repositoryLink, href: 'https://github.com/marcvspt/cyberthreat-ai' },
-    aboutMe: { id: 'about-me', label: TEXTS_GENERAL.header.aboutMeLink, href: 'https://marcvspt.tech/about' },
-} satisfies Record<'repository' | 'aboutMe', LinkItem>;
-
-export const SOCIAL_DATA: SocialLinkItem[] = [
-    { id: 'linkedin', label: TEXTS_GENERAL.social.linkedin, href: 'https://www.linkedin.com/in/marcopat01/' },
-    { id: 'github', label: TEXTS_GENERAL.social.github, href: 'https://github.com/marcvspt' },
-    { id: 'hackthebox', label: TEXTS_GENERAL.social.hackthebox, href: 'https://app.hackthebox.com/profile/935643' },
-    { id: 'x', label: TEXTS_GENERAL.social.x, href: 'https://x.com/marcvspt' },
-    { id: 'email', label: TEXTS_GENERAL.social.email, href: 'mailto:marcvspt@gmail.com' },
-];
-
 export const SUPPORT_LINKS: LinkItem[] = [
-    { id: 'buy-me-a-coffee', label: TEXTS_GENERAL.header.buyMeACoffee, href: 'https://buymeacoffee.com/marcvspt' },
-    { id: 'github-sponsors', label: TEXTS_GENERAL.header.githubSponsors, href: 'https://github.com/sponsors/marcvspt' },
+    { id: 'buy-me-a-coffee', label: es.header.buyMeACoffee, href: 'https://buymeacoffee.com/marcvspt' },
+    { id: 'github-sponsors', label: es.header.githubSponsors, href: 'https://github.com/sponsors/marcvspt' },
 ];
 
 export const EXTERNAL_RESOURCES = {
-    openrouter: { id: 'openrouter', label: TEXTS_GENERAL.brands.openrouter, href: 'https://openrouter.ai' },
-    virustotal: { id: 'virustotal', label: TEXTS_GENERAL.brands.virustotal, href: 'https://www.virustotal.com' },
-    abuseipdb: { id: 'abuseipdb', label: TEXTS_GENERAL.brands.abuseipdb, href: 'https://www.abuseipdb.com' },
-    polyswarm: { id: 'polyswarm', label: TEXTS_GENERAL.brands.polyswarm, href: 'https://polyswarm.io' },
-    robtex: { id: 'robtex', label: TEXTS_GENERAL.brands.robtex, href: 'https://www.robtex.com' },
+    openrouter: { id: 'openrouter', label: es.brands.openrouter, href: 'https://openrouter.ai' },
+    virustotal: { id: 'virustotal', label: es.brands.virustotal, href: 'https://www.virustotal.com' },
+    abuseipdb: { id: 'abuseipdb', label: es.brands.abuseipdb, href: 'https://www.abuseipdb.com' },
+    polyswarm: { id: 'polyswarm', label: es.brands.polyswarm, href: 'https://polyswarm.io' },
+    robtex: { id: 'robtex', label: es.brands.robtex, href: 'https://www.robtex.com' },
 } satisfies Record<'openrouter' | 'virustotal' | 'abuseipdb' | 'polyswarm' | 'robtex', LinkItem>;
 
 export const LICENSE_LINK: LinkItem = {
     id: 'license',
-    label: TEXTS_GENERAL.footer.licenseName,
+    label: es.footer.licenseName,
     href: 'https://github.com/marcvspt/cyberthreat-ai/blob/master/LICENSE',
 };
 
-export const PAGES = {
-    home: { id: 'home', label: TEXTS_GENERAL.common.start, href: '/' },
-    guide: { id: 'guide', label: TEXTS_GENERAL.common.guide, href: '/guide/' },
-    privacy: { id: 'privacy', label: TEXTS_GENERAL.common.privacy, href: '/privacy/' },
-} satisfies Record<string, LinkItem>;
+export function getLinks(locale: LocaleCode) {
+    const texts = getLocaleDict(locale);
+    const HEADER_LINKS = {
+        repository: { id: 'repository', label: texts.header.repositoryLink, href: 'https://github.com/marcvspt/cyberthreat-ai' },
+        aboutMe: { id: 'about-me', label: texts.header.aboutMeLink, href: 'https://marcvspt.tech/about' },
+    } satisfies Record<'repository' | 'aboutMe', LinkItem>;
+
+    const SOCIAL_DATA: SocialLinkItem[] = [
+        { id: 'linkedin', label: texts.social.linkedin, href: 'https://www.linkedin.com/in/marcopat01/' },
+        { id: 'github', label: texts.social.github, href: 'https://github.com/marcvspt' },
+        { id: 'hackthebox', label: texts.social.hackthebox, href: 'https://app.hackthebox.com/profile/935643' },
+        { id: 'x', label: texts.social.x, href: 'https://x.com/marcvspt' },
+        { id: 'email', label: texts.social.email, href: 'mailto:marcvspt@gmail.com' },
+    ];
+
+    const PAGES = {
+        home: { id: 'home', label: texts.common.start, href: `/${locale}` },
+        guide: { id: 'guide', label: texts.common.guide, href: `/${locale}/guide` },
+        privacy: { id: 'privacy', label: texts.common.privacy, href: `/${locale}/privacy` },
+    } satisfies Record<string, LinkItem>;
+
+    return { HEADER_LINKS, SOCIAL_DATA, PAGES };
+}
+
+export type PageId = keyof ReturnType<typeof getLinks>['PAGES'];

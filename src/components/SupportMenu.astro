@@ -1,6 +1,9 @@
 ---
 import { SUPPORT_LINKS } from '@/lib/links.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { getLocaleDict, resolveLocale } from '@/lib/i18n/locale.ts';
+
+const locale = resolveLocale(Astro.url.pathname.split('/')[1]);
+const texts = getLocaleDict(locale);
 ---
 
 <button
@@ -11,7 +14,7 @@ import { TEXTS_GENERAL } from '@/lib/texts.ts';
     <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current sm:size-4" stroke-width="1.75">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <span class="sr-only sm:not-sr-only">{TEXTS_GENERAL.header.supportButton}</span>
+    <span class="sr-only sm:not-sr-only">{texts.header.supportButton}</span>
 </button>
 
 <div
@@ -21,12 +24,12 @@ import { TEXTS_GENERAL } from '@/lib/texts.ts';
     class="support-popover rounded-3xl border border-primary/30 bg-slate-950/95 p-5 text-white shadow-2xl backdrop-blur"
 >
     <div class="flex items-center justify-between gap-4">
-        <h2 id="support-title" class="text-lg font-semibold text-secondary">{TEXTS_GENERAL.header.supportTitle}</h2>
+        <h2 id="support-title" class="text-lg font-semibold text-secondary">{texts.header.supportTitle}</h2>
         <button
             type="button"
             popovertarget="support-popover"
             popovertargetaction="hide"
-            aria-label={TEXTS_GENERAL.common.close}
+            aria-label={texts.common.close}
             class="rounded-full p-3.5 text-slate-300 transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-secondary"
         >
             <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="2">
@@ -34,7 +37,7 @@ import { TEXTS_GENERAL } from '@/lib/texts.ts';
             </svg>
         </button>
     </div>
-    <p class="mt-2 text-sm leading-6 text-slate-300">{TEXTS_GENERAL.header.supportDescription}</p>
+    <p class="mt-2 text-sm leading-6 text-slate-300">{texts.header.supportDescription}</p>
     <ul class="mt-4 space-y-2">
         {SUPPORT_LINKS.map((link) => (
             <li>
@@ -44,7 +47,7 @@ import { TEXTS_GENERAL } from '@/lib/texts.ts';
                     rel="noopener noreferrer"
                     class="flex items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/10 px-4 py-3 text-sm font-medium text-secondary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
                 >
-                    {link.label}<span class="sr-only"> ({TEXTS_GENERAL.common.newTab})</span>
+                    {link.label}<span class="sr-only"> ({texts.common.newTab})</span>
                     <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4 fill-none stroke-current" stroke-width="1.75">
                         <path d="M7 17 17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
