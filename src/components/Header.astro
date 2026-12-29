@@ -18,16 +18,33 @@ const { page, currentPath } = Astro.props;
             <Icon aria-hidden="true" class="size-8 min-[360px]:size-9 sm:size-10" />
             <span>{SITE_DATA.name}</span>
         </a>
-        <div class="flex flex-wrap items-center gap-1 text-sm font-medium sm:gap-3 lg:gap-6">
-            <a class="nav-link inline-flex min-h-11 min-w-11 items-center justify-center hover:text-primary" href={PAGES.guide.href} aria-current={currentPath === PAGES.guide.href ? 'page' : undefined} aria-label={PAGES.guide.label}>
-                <span class="sm:hidden">{texts.header.guideShort}</span>
-                <span class="hidden sm:inline">{PAGES.guide.label}</span>
+        <button
+            type="button"
+            id="nav-toggle"
+            aria-label={texts.header.menu}
+            aria-controls="nav-panel"
+            aria-expanded="false"
+            class="group peer grid size-11 place-items-center rounded-xl border border-line bg-surface text-primary hover:bg-primary/10 aria-expanded:border-primary/40 aria-expanded:bg-primary/10 md:hidden"
+        >
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-none stroke-current" stroke-width="2" stroke-linecap="round">
+                <path class="group-aria-expanded:hidden" d="M3 6h18M3 12h18M3 18h18" />
+                <path class="hidden group-aria-expanded:block" d="M5 5l14 14M19 5 5 19" />
+            </svg>
+        </button>
+        <div id="nav-panel" class="hidden w-full flex-col gap-1 border-t border-line py-2 text-sm font-medium peer-aria-expanded:flex md:flex md:w-auto md:flex-row md:items-center md:gap-3 md:border-0 md:py-0 lg:gap-6">
+            <a class="nav-link inline-flex min-h-11 items-center gap-3 rounded-lg hover:text-primary max-md:px-3 max-md:hover:bg-white/5" href={PAGES.guide.href} aria-current={currentPath === PAGES.guide.href ? 'page' : undefined}>
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current md:hidden" stroke-width="1.75" stroke-linejoin="round">
+                    <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+                </svg>
+                {PAGES.guide.label}
             </a>
-            <a class="grid size-11 place-items-center hover:text-primary" href={HEADER_LINKS.repository.href} aria-label={HEADER_LINKS.repository.label}>
-                <GitHub aria-hidden="true" />
+            <a class="inline-flex min-h-11 items-center gap-3 rounded-lg hover:text-primary max-md:px-3 max-md:hover:bg-white/5 md:w-11 md:justify-center" href={HEADER_LINKS.repository.href} aria-label={HEADER_LINKS.repository.label}>
+                <GitHub aria-hidden="true" class="size-5 md:size-6" />
+                <span class="md:hidden">{HEADER_LINKS.repository.label}</span>
             </a>
             <SupportMenu />
-            <div role="group" aria-label={texts.common.language} class="flex items-center gap-1">
+            <div role="group" aria-label={texts.common.language} class="flex items-center gap-1 max-md:mt-2 max-md:border-t max-md:border-line max-md:pt-3">
+                <span class="mr-auto pl-3 text-slate-300 md:hidden">{texts.common.language}</span>
                 {LOCALES.map(code => (
                     <a lang={code} hreflang={code} aria-label={code === 'es' ? 'Español' : 'English'}
                         aria-current={locale === code ? 'true' : undefined}
@@ -40,3 +57,42 @@ const { page, currentPath } = Astro.props;
         </div>
     </nav>
 </header>
+
+<style>
+    @media (scripting: none) {
+        #nav-toggle { display: none; }
+        #nav-panel { display: flex; }
+    }
+</style>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>('#nav-toggle')!;
+    const panel = document.querySelector<HTMLElement>('#nav-panel')!;
+    const support = panel.querySelector<HTMLElement>('[popover]');
+
+    function closeMenu() {
+        if (toggle.ariaExpanded !== 'true') return;
+        support?.hidePopover?.();
+        toggle.ariaExpanded = 'false';
+    }
+
+    toggle.addEventListener('click', () => {
+        if (toggle.ariaExpanded === 'true') closeMenu();
+        else toggle.ariaExpanded = 'true';
+    });
+
+    function closeIfOutside(event: Event) {
+        if (event.target instanceof Node && !toggle.contains(event.target) && !panel.contains(event.target)) {
+            closeMenu();
+        }
+    }
+
+    document.addEventListener('click', closeIfOutside);
+    document.addEventListener('focusin', closeIfOutside);
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || toggle.ariaExpanded !== 'true' || support?.matches(':popover-open')) return;
+        closeMenu();
+        toggle.focus();
+    });
+    window.matchMedia('(min-width: 48rem)').addEventListener('change', closeMenu);
+</script>

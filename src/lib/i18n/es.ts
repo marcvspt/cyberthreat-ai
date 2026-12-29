@@ -30,7 +30,7 @@ export const es = {
     },
     header: {
         navigation: 'Principal',
-        guideShort: 'Guía',
+        menu: 'Menú principal',
         repositoryLink: 'GitHub',
         aboutMeLink: 'Sobre mí',
         supportButton: 'Apóyame',
