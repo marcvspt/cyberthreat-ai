@@ -32,18 +32,19 @@ for (const [index, size] of sizes.entries()) {
 }
 await writeFile('public/favicon.ico', Buffer.concat(chunks));
 
-const social = canvas(1200, 630, `
+const social = (firstLine, secondLine, action) => canvas(1200, 630, `
     ${group(icon, 'translate(70 74) scale(1.25)')}
     ${group(signal, 'translate(786 135) scale(1.25)')}
     <g font-family="Arial, sans-serif" fill="white" font-weight="bold">
         <text x="148" y="118" font-size="40">CyberThreat <tspan fill="#c3a6fd">AI</tspan></text>
-        <text x="72" y="260" font-size="62">Analizador de</text>
-        <text x="72" y="342" font-size="62">IP, dominios y hashes</text>
+        <text x="72" y="260" font-size="62">${firstLine}</text>
+        <text x="72" y="342" font-size="62">${secondLine}</text>
         <rect x="74" y="426" width="1052" height="108" rx="20" fill="#151923" stroke="#747f94"/>
         <circle cx="130" cy="475" r="15" fill="none" stroke="#c3a6fd" stroke-width="4"/>
         <path d="m141 486 12 12" stroke="#c3a6fd" stroke-width="4"/>
         <text x="180" y="493" font-size="36" font-family="Consolas, monospace" font-weight="normal">example.org</text>
         <rect x="794" y="440" width="318" height="80" rx="14" fill="#c3a6fd"/>
-        <text x="953" y="492" font-size="32" fill="#0d1017" text-anchor="middle">Iniciar análisis</text>
+        <text x="953" y="492" font-size="32" fill="#0d1017" text-anchor="middle">${action}</text>
     </g>`);
-await sharp(social).png().toFile('public/social.png');
+await sharp(social('Analizador de', 'IP, dominios y hashes', 'Iniciar análisis')).png().toFile('public/social.png');
+await sharp(social('IP address, domain', 'and hash analyzer', 'Start analysis')).png().toFile('public/social-en.png');

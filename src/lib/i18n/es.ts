@@ -1,5 +1,5 @@
 // Textos de la aplicación por sección. El prompt y el Markdown de la IA quedan fuera del catálogo.
-export const TEXTS_GENERAL = {
+export const es = {
     brands: {
         openrouter: 'OpenRouter', virustotal: 'VirusTotal', abuseipdb: 'AbuseIPDB',
         polyswarm: 'PolySwarm', robtex: 'Robtex',
@@ -12,6 +12,7 @@ export const TEXTS_GENERAL = {
         description: 'Analiza direcciones IPv4 e IPv6, dominios y hashes con fuentes de inteligencia de amenazas. Revisa la evidencia y obtén un veredicto de IA en español.',
     },
     common: {
+        language: 'Idioma',
         close: 'Cerrar',
         skip: 'Saltar al contenido',
         start: 'Analizador',
@@ -28,6 +29,7 @@ export const TEXTS_GENERAL = {
         save: 'Guardar',
     },
     header: {
+        navigation: 'Principal',
         guideShort: 'Guía',
         repositoryLink: 'GitHub',
         aboutMeLink: 'Sobre mí',
@@ -63,6 +65,7 @@ export const TEXTS_GENERAL = {
         noScript: 'Activa JavaScript para consultar indicadores y recibir el veredicto.',
     },
     footer: {
+        navigationLabel: 'Pie de página',
         navigation: 'Enlaces',
         hackathonTitle: 'Proyecto de la hackatón de Midudev y CubePath 2026.',
         licenseNotice: 'Este proyecto está licenciado bajo los términos de la',
@@ -166,7 +169,11 @@ export const TEXTS_GENERAL = {
         invalidIoc: "Tipo de IoC desconocido",
         iocAnalysisError: 'No se pudo completar la consulta de fuentes del IoC.',
         aiAnalysisError: 'No se pudo completar el análisis con la IA.',
-        modelError: 'El modelo devolvió un error inesperado durante el análisis.',
+        modelError: 'OpenRouter informó de un error durante la generación. Prueba con otro modelo.',
+        emptyResponse: 'El modelo terminó sin devolver texto visible. Prueba con otro modelo.',
+        tokenLimit: 'Se alcanzó el límite de tokens. El informe puede estar incompleto. Prueba con otro modelo.',
+        contentFilter: 'El proveedor filtró la respuesta. No se obtuvo un informe completo.',
+        invalidLanguage: 'Idioma no admitido. Usa es o en.',
         analysisError: 'No se pudo completar el análisis.',
         unsupportedIoc: 'Tipo de IoC no soportado',
         unsupportedPolySwarmHash: 'Tipo de hash no soportado por PolySwarm',

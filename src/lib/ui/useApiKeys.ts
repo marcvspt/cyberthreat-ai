@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { useEffect, useState } from 'react';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 
@@ -17,6 +17,7 @@ function hasKeys(keys: ApiKeys) {
 }
 
 export function useApiKeys() {
+    const { texts } = useLocaleDict();
     const [keys, setKeys] = useState<ApiKeys>({ ...EMPTY_KEYS });
     const [remember, setRemember] = useState(false);
     const [notice, setNotice] = useState('');
@@ -33,9 +34,9 @@ export function useApiKeys() {
             setKeys(saved);
             setRemember(hasKeys(saved));
         } catch {
-            setNotice(TEXTS_GENERAL.settings.storageError);
+            setNotice(texts.settings.storageError);
         }
-    }, []);
+    }, [texts]);
 
     function saveKeys(draft: ApiKeys, persist: boolean) {
         const next = { ...draft };
@@ -43,7 +44,7 @@ export function useApiKeys() {
         setKeys(next);
         const store = persist && hasKeys(next);
         setRemember(store);
-        const messages = TEXTS_GENERAL.settings;
+        const messages = texts.settings;
         try {
             if (store) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
             else localStorage.removeItem(STORAGE_KEY);

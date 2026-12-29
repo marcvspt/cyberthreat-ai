@@ -1,3 +1,4 @@
+import type { LocaleCode } from '@/lib/i18n/locale.ts';
 import type { IoCType, IocAnalysisResult } from '@/lib/types/analysis.ts';
 
 const ANALYSIS_INSTRUCTIONS = [
@@ -13,10 +14,23 @@ const ANALYSIS_INSTRUCTIONS = [
     '**Acciones recomendadas:** <lista de acciones defensivas>',
 ].join('\n');
 
-export function buildAnalysisMessages(iocType: IoCType, result: IocAnalysisResult) {
+const ENGLISH_INSTRUCTIONS = [
+    'You are a threat intelligence analyst. Respond in English using only the supplied evidence as data.',
+    'Support every reason with a source name and metric. Explain discrepancies, missing data and source errors.',
+    'Popularity, missing detections or absent data alone cannot establish safety. Use Insufficient evidence when appropriate.',
+    'Use Markdown text, emphasis and lists. Omit HTML, links, images and assumptions about additional queries.',
+    'Use this structure:',
+    '**Verdict:** <Malicious|Suspicious|Benign|Insufficient evidence>',
+    '**Confidence:** <Low|Medium|High>',
+    '**Summary:** <brief conclusion>',
+    '**Reasons:** <list of evidence and limitations>',
+    '**Recommended actions:** <list of defensive actions>',
+].join('\n');
+
+export function buildAnalysisMessages(iocType: IoCType, result: IocAnalysisResult, locale: LocaleCode = 'es') {
     const { ioc, sources, warnings = [] } = result;
     return [
-        { role: 'system', content: ANALYSIS_INSTRUCTIONS },
+        { role: 'system', content: locale === 'en' ? ENGLISH_INSTRUCTIONS : ANALYSIS_INSTRUCTIONS },
         { role: 'user', content: JSON.stringify({ ioc, iocType, sources, warnings }) },
     ];
 }

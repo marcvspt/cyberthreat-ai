@@ -1,5 +1,5 @@
 import { z } from 'astro/zod';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
 import { ProviderError } from '@/lib/server/errors.ts';
 import { collectMetrics, fetchProviderJson } from '@/lib/server/providers/fetcher.ts';
 
@@ -13,11 +13,10 @@ const responseSchema = z.object({ data: z.object({ attributes: z.object({
     reputation: z.number().int().optional(),
 }) }) });
 
-export function normalizeVirusTotal(payload: unknown) {
+export function normalizeVirusTotal(payload: unknown, labels = es.results.metrics) {
     const parsed = responseSchema.safeParse(payload);
     if (!parsed.success) throw new ProviderError('ioc', 'VirusTotal', 'api_unavailable');
     const { last_analysis_stats: stats, reputation } = parsed.data.data.attributes;
-    const labels = TEXTS_GENERAL.results.metrics;
     return collectMetrics({
         [labels.malicious]: stats?.malicious,
         [labels.suspicious]: stats?.suspicious,
@@ -27,20 +26,20 @@ export function normalizeVirusTotal(payload: unknown) {
     });
 }
 
-async function fetchVirusTotal(baseUrl: string, ioc: string, apiKey: string, signal: AbortSignal) {
+async function fetchVirusTotal(baseUrl: string, ioc: string, apiKey: string, signal: AbortSignal, texts = es) {
     const headers = apiKey ? { 'x-apikey': apiKey } : undefined;
     const payload = await fetchProviderJson('VirusTotal', `${baseUrl}/${encodeURIComponent(ioc)}`, { headers, signal });
-    return normalizeVirusTotal(payload);
+    return normalizeVirusTotal(payload, texts.results.metrics);
 }
 
-export function fetchVirusTotalIP(ip: string, apiKey: string, signal: AbortSignal) {
-    return fetchVirusTotal(VIRUSTOTAL_API_IP, ip, apiKey, signal);
+export function fetchVirusTotalIP(ip: string, apiKey: string, signal: AbortSignal, texts = es) {
+    return fetchVirusTotal(VIRUSTOTAL_API_IP, ip, apiKey, signal, texts);
 }
 
-export function fetchVirusTotalDomain(domain: string, apiKey: string, signal: AbortSignal) {
-    return fetchVirusTotal(VIRUSTOTAL_API_DOMAIN, domain, apiKey, signal);
+export function fetchVirusTotalDomain(domain: string, apiKey: string, signal: AbortSignal, texts = es) {
+    return fetchVirusTotal(VIRUSTOTAL_API_DOMAIN, domain, apiKey, signal, texts);
 }
 
-export function fetchVirusTotalHash(hash: string, apiKey: string, signal: AbortSignal) {
-    return fetchVirusTotal(VIRUSTOTAL_API_FILEHASH, hash, apiKey, signal);
+export function fetchVirusTotalHash(hash: string, apiKey: string, signal: AbortSignal, texts = es) {
+    return fetchVirusTotal(VIRUSTOTAL_API_FILEHASH, hash, apiKey, signal, texts);
 }

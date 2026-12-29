@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readSse } from '@/lib/sse.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 import type { StreamStatus, AnalyzeIoCMeta } from '@/lib/types/analysis.ts';
 import { usePersistentModel } from '@/lib/ui/usePersistentModel.ts';
 import { buildHttpErrorMessage, buildRequestHeaders, buildUiErrorMessage, parseAnalysisMeta } from '@/lib/ui/ctai-client.ts';
 
 export function useAnalyzeIoC(keys: ApiKeys) {
+    const { locale, texts } = useLocaleDict();
     const { selectedModel, setSelectedModel } = usePersistentModel();
     const [data, setData] = useState('');
     const [error, setError] = useState('');
@@ -47,7 +48,7 @@ export function useAnalyzeIoC(keys: ApiKeys) {
         };
 
         try {
-            const query = new URLSearchParams({ ioc, model: selectedModel });
+            const query = new URLSearchParams({ ioc, lang: locale, model: selectedModel });
             const response = await fetch(`/api/ctai?${query}`, {
                 headers: buildRequestHeaders(keys),
                 signal: request.signal,
@@ -57,14 +58,14 @@ export function useAnalyzeIoC(keys: ApiKeys) {
             if (!response.ok) {
                 const result = await response.json().catch(() => null);
                 if (activeRequest.current === request) {
-                    if (result?.meta) setMeta(parseAnalysisMeta(result.meta));
-                    fail(buildHttpErrorMessage(response.status, result));
+                    if (result?.meta) setMeta(parseAnalysisMeta(result.meta, texts));
+                    fail(buildHttpErrorMessage(response.status, result, texts));
                 }
                 return;
             }
 
             if (!response.body) {
-                fail(TEXTS_GENERAL.errors.streamUnavailable);
+                fail(texts.errors.streamUnavailable);
                 return;
             }
 
@@ -75,7 +76,7 @@ export function useAnalyzeIoC(keys: ApiKeys) {
 
                 switch (name) {
                     case 'meta': {
-                        const analysisMeta = parseAnalysisMeta(payload);
+                        const analysisMeta = parseAnalysisMeta(payload, texts);
                         setMeta(analysisMeta);
                         hasEvidence = analysisMeta.hasEvidence;
                         if (hasEvidence) setStatus('streaming');
@@ -94,11 +95,11 @@ export function useAnalyzeIoC(keys: ApiKeys) {
                         break;
                     }
                     case 'error':
-                        fail(buildUiErrorMessage(payload));
+                        fail(buildUiErrorMessage(payload, texts));
                         return;
                     case 'done':
                         if (payload?.done !== true || hasEvidence === undefined) {
-                            fail(TEXTS_GENERAL.errors.streamInvalid);
+                            fail(texts.errors.streamInvalid);
                             return;
                         }
                         setStatus(hasEvidence ? 'done' : 'no_data');
@@ -106,17 +107,17 @@ export function useAnalyzeIoC(keys: ApiKeys) {
                 }
             }
 
-            if (activeRequest.current === request) fail(TEXTS_GENERAL.errors.streamInterrupted);
+            if (activeRequest.current === request) fail(texts.errors.streamInterrupted);
         } catch (cause: unknown) {
             if (activeRequest.current === request) {
                 const invalidStream = cause instanceof SyntaxError
-                    || (cause instanceof Error && cause.message === TEXTS_GENERAL.errors.streamInvalid);
-                fail(invalidStream ? TEXTS_GENERAL.errors.streamInvalid : TEXTS_GENERAL.errors.streamInterrupted);
+                    || (cause instanceof Error && cause.message === texts.errors.streamInvalid);
+                fail(invalidStream ? texts.errors.streamInvalid : texts.errors.streamInterrupted);
             }
         } finally {
             if (activeRequest.current === request) activeRequest.current = null;
         }
-    }, [keys, selectedModel]);
+    }, [keys, selectedModel, locale, texts]);
 
     return { startedAt, data, error, loading, status, meta, selectedModel, setSelectedModel, handleSubmit, cancelAnalysis };
 }

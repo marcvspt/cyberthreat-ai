@@ -4,73 +4,80 @@ import Footer from "@/components/Footer.astro";
 
 import "@/styles/global.css";
 
-import { SITE_DATA, SITE_LOCALE } from '@/lib/site.ts';
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { getLinks, type PageId } from '@/lib/links.ts';
+import { getLocaleDict, resolveLocale } from '@/lib/i18n/locale.ts';
 import faviconUrl from '@/assets/icon.svg?url';
+
+const locale = resolveLocale(Astro.url.pathname.split('/')[1]);
+const texts = getLocaleDict(locale);
 
 export interface Props {
     title: string;
     description?: string;
-    canonical?: string;
+    page?: PageId;
     noindex?: boolean;
 }
 
 const {
     title,
-    description = SITE_DATA.description,
-    canonical, noindex,
+    description = texts.site.description,
+    page, noindex,
 } = Astro.props;
-if (!Astro.site) throw new Error(TEXTS_GENERAL.errors.siteConfiguration);
-const canonicalURL = new URL(canonical ?? Astro.url.pathname, Astro.site).href;
-const pageTitle = `${title} | ${SITE_DATA.name}`;
-const socialImage = new URL('/social.png', Astro.site).href;
+if (!Astro.site) throw new Error(texts.errors.siteConfiguration);
+const pageUrl = page && !noindex ? new URL(getLinks(locale).PAGES[page].href, Astro.site) : undefined;
+const pageTitle = `${title} | ${texts.site.name}`;
+const socialImage = new URL(locale === 'en' ? '/social-en.png' : '/social.png', Astro.site).href;
 const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    ...SITE_DATA,
-    url: Astro.site.href,
+    ...texts.site,
+    url: pageUrl?.href,
     image: socialImage,
-    inLanguage: SITE_LOCALE.html,
+    inLanguage: locale,
     applicationCategory: 'SecurityApplication',
     operatingSystem: 'Web',
 };
 ---
 
 <!doctype html>
-<html lang={SITE_LOCALE.html} class="motion-safe:scroll-smooth">
+<html lang={locale} class="motion-safe:scroll-smooth">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/svg+xml" sizes="any" href={faviconUrl} />
         <meta name="color-scheme" content="dark" />
         <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalURL} />
+        {pageUrl && <link rel="canonical" href={pageUrl.href} />}
+        {page && (['es', 'en', 'x-default'] as const).map(code => (
+            <link rel="alternate" hreflang={code} href={new URL(getLinks(resolveLocale(code)).PAGES[page].href, Astro.site).href} />
+        ))}
         <link rel="sitemap" href="/sitemap-index.xml" />
         <title>{pageTitle}</title>
         <meta name="theme-color" content="#0d1017" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         {noindex && <meta name="robots" content="noindex" />}
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={SITE_DATA.name} />
-        <meta property="og:locale" content="es_MX" />
-        <meta property="og:url" content={canonicalURL} />
+        <meta property="og:site_name" content={texts.site.name} />
+        <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'es_MX'} />
+        {pageUrl && <meta property="og:locale:alternate" content={locale === 'en' ? 'es_MX' : 'en_US'} />}
+        {pageUrl && <meta property="og:url" content={pageUrl.href} />}
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={socialImage} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={TEXTS_GENERAL.common.socialImage} />
+        <meta property="og:image:alt" content={texts.common.socialImage} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={socialImage} />
-        <meta name="twitter:image:alt" content={TEXTS_GENERAL.common.socialImage} />
-        {Astro.url.pathname === '/' && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+        <meta name="twitter:image:alt" content={texts.common.socialImage} />
+        {page === 'home' && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
     </head>
     <body class="flex min-h-dvh flex-col bg-background-dark text-white">
-        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:p-3">{TEXTS_GENERAL.common.skip}</a>
-        <Header />
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-surface focus:p-3">{texts.common.skip}</a>
+        <Header currentPath={pageUrl?.pathname} page={page ?? 'home'} />
         <slot />
-        <Footer />
+        <Footer currentPath={pageUrl?.pathname} />
     </body>
 </html>

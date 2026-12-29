@@ -1,3 +1,5 @@
+import type { LocaleCode } from '@/lib/i18n/locale.ts';
+
 export type StreamStatus = 'idle' | 'analyzing' | 'streaming' | 'done' | 'no_data' | 'cancelled' | 'error';
 
 export type SourceWarning = {
@@ -50,6 +52,7 @@ export type IoCType = 'ip' | 'domain' | 'hash';
 export type HashAlgorithm = 'md5' | 'sha1' | 'sha256';
 
 export type OpenRouterStreamParams = {
+    locale?: LocaleCode;
     iocType: IoCType;
     meta: AnalyzeIoCMeta;
     apiKey: string;
@@ -57,4 +60,4 @@ export type OpenRouterStreamParams = {
     requestSignal: AbortSignal;
 };
 
-export type ErrorType = 'not_found' | 'api_unavailable' | 'invalid_api_key' | 'model_error' | 'unknown';
+export type ErrorType = 'not_found' | 'api_unavailable' | 'invalid_api_key' | 'model_error' | 'token_limit' | 'empty_response' | 'content_filter' | 'unknown';

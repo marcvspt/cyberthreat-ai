@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 import type { AnalyzeIoCMeta, SourceEvidence, SourceWarning } from '@/lib/types/analysis.ts';
 
@@ -16,7 +16,7 @@ function isWarning(value: unknown): value is SourceWarning {
     return isRecord(value) && typeof value.source === 'string' && typeof value.message === 'string';
 }
 
-export function parseAnalysisMeta(payload: unknown): AnalyzeIoCMeta {
+export function parseAnalysisMeta(payload: unknown, texts = es): AnalyzeIoCMeta {
     if (isRecord(payload) && typeof payload.ioc === 'string' && typeof payload.type === 'string'
         && typeof payload.model === 'string' && typeof payload.hasEvidence === 'boolean'
         && Array.isArray(payload.sources) && payload.sources.every(isEvidence)
@@ -24,23 +24,23 @@ export function parseAnalysisMeta(payload: unknown): AnalyzeIoCMeta {
         const { ioc, type, model, sources, hasEvidence, warnings } = payload;
         return { ioc, type, model, sources, hasEvidence, warnings };
     }
-    throw new Error(TEXTS_GENERAL.errors.streamInvalid);
+    throw new Error(texts.errors.streamInvalid);
 }
 
-export function buildUiErrorMessage(payload: unknown) {
+export function buildUiErrorMessage(payload: unknown, texts = es) {
     return isRecord(payload) && typeof payload.error === 'string' && payload.error
         ? payload.error
-        : TEXTS_GENERAL.errors.clientAnalysisError;
+        : texts.errors.clientAnalysisError;
 }
 
-export function buildHttpErrorMessage(status: number, payload: unknown) {
+export function buildHttpErrorMessage(status: number, payload: unknown, texts = es) {
     if (status === 429 && isRecord(payload)) {
         const wait = payload.retryAfterSeconds;
         if (typeof wait === 'number' && Number.isSafeInteger(wait) && wait > 0) {
-            return TEXTS_GENERAL.results.retry(wait);
+            return texts.results.retry(wait);
         }
     }
-    return buildUiErrorMessage(payload);
+    return buildUiErrorMessage(payload, texts);
 }
 
 export function buildRequestHeaders(keys: ApiKeys) {

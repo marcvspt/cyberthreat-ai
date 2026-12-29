@@ -1,4 +1,4 @@
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { es } from '@/lib/i18n/es.ts';
 import { ProviderError } from '@/lib/server/errors.ts'
 import type { CtiSourceRequest, ErrorType, SourceEvidence, SourceMetric, SourceWarning } from '@/lib/types/analysis.ts';
 
@@ -47,14 +47,14 @@ export function collectMetrics(values: Record<string, number | boolean | null | 
     return metrics
 }
 
-function warningMessageFor(name: string, reason: ErrorType): string {
-    if (reason === 'not_found') return TEXTS_GENERAL.errors.sourceNotFound(name)
-    if (reason === 'invalid_api_key') return TEXTS_GENERAL.errors.sourceInvalidKey(name)
-    if (reason === 'api_unavailable') return TEXTS_GENERAL.errors.sourceUnavailable(name)
-    return TEXTS_GENERAL.errors.sourceUnknownError(name)
+function warningMessageFor(name: string, reason: ErrorType, texts: typeof es): string {
+    if (reason === 'not_found') return texts.errors.sourceNotFound(name)
+    if (reason === 'invalid_api_key') return texts.errors.sourceInvalidKey(name)
+    if (reason === 'api_unavailable') return texts.errors.sourceUnavailable(name)
+    return texts.errors.sourceUnknownError(name)
 }
 
-export async function fetchAllSources(sources: CtiSourceRequest[], signal: AbortSignal): Promise<{
+export async function fetchAllSources(sources: CtiSourceRequest[], signal: AbortSignal, texts = es): Promise<{
     results: SourceEvidence[]
     warnings: SourceWarning[]
     error?: ProviderError
@@ -79,7 +79,7 @@ export async function fetchAllSources(sources: CtiSourceRequest[], signal: Abort
             results.push({ name, metrics: r.value })
         } else {
             const error = r.reason instanceof ProviderError ? r.reason : new ProviderError('ioc', name);
-            warnings.push({ source: name, message: warningMessageFor(name, error.errorType), reason: error.errorType })
+            warnings.push({ source: name, message: warningMessageFor(name, error.errorType, texts), reason: error.errorType })
             errors.push(error)
         }
     }

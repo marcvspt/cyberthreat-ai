@@ -1,8 +1,7 @@
 ---
-import { TEXTS_GENERAL } from '@/lib/texts.ts';
+import { getLocaleDict, resolveLocale } from '@/lib/i18n/locale.ts';
 import { SITE_DATA } from '@/lib/site.ts';
-import { SOCIAL_DATA, PAGES, HEADER_LINKS, LICENSE_LINK } from '@/lib/links.ts';
-const currentYear = new Date().getFullYear();
+import { getLinks, LICENSE_LINK } from '@/lib/links.ts';
 
 import LinkedInIcon from "@/assets/linkedin.svg";
 import GitHubIcon from "@/assets/github.svg";
@@ -10,13 +9,25 @@ import HackTheBoxIcon from "@/assets/hackthebox.svg";
 import MailIcon from "@/assets/email.svg";
 import XIcon from "@/assets/x.svg";
 
+const locale = resolveLocale(Astro.url.pathname.split('/')[1]);
+const texts = getLocaleDict(locale);
+const { PAGES, HEADER_LINKS, SOCIAL_DATA } = getLinks(locale);
+interface Props {
+    currentPath?: string;
+}
+const { currentPath } = Astro.props;
+const currentYear = new Date().getFullYear();
+const groups = [
+    { title: texts.footer.navigation, links: [PAGES.home, PAGES.guide, PAGES.privacy] },
+    { title: texts.common.project, links: [HEADER_LINKS.repository, HEADER_LINKS.aboutMe] },
+];
 ---
 <footer class="mt-auto border-t border-line bg-surface">
     <div class="shell py-9 text-center md:text-left">
-        <div class="grid gap-6 md:grid-cols-[2fr_1fr_1fr]">
+        <div class="grid gap-6 md:grid-cols-2">
             <div>
                 <a class="text-xl font-bold text-secondary" href={PAGES.home.href}>{SITE_DATA.name}</a>
-                <p class="mt-2 text-sm text-slate-300">{TEXTS_GENERAL.footer.hackathonTitle}</p>
+                <p class="mt-2 text-sm text-slate-300">{texts.footer.hackathonTitle}</p>
                 <div class="mt-2 flex flex-wrap justify-center md:justify-start">
                     {SOCIAL_DATA.map((social) => (
                         <a href={social.href} aria-label={social.label} class="grid size-11 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-primary">
@@ -29,15 +40,26 @@ import XIcon from "@/assets/x.svg";
                     ))}
                 </div>
             </div>
-            {[[PAGES.home, PAGES.guide, PAGES.privacy], [HEADER_LINKS.repository, HEADER_LINKS.aboutMe]].map((links, i) => (
-                <div>
-                    <h2 class="mb-2 font-semibold">{i ? TEXTS_GENERAL.common.project : TEXTS_GENERAL.footer.navigation}</h2>
-                    <ul>{links.map(({ href, label }) => <li><a class="inline-block py-3 text-sm text-slate-300 hover:text-primary hover:underline" href={href}>{label}</a></li>)}</ul>
-                </div>
-            ))}
+            <nav aria-label={texts.footer.navigationLabel} class="grid grid-cols-2 gap-4 md:gap-6">
+                {groups.map(({ title, links }) => (
+                    <div>
+                        <h2 class="mb-2 font-semibold">{title}</h2>
+                        <ul class="text-slate-300">
+                            {links.map(({ href, label }) => (
+                                <li>
+                                    <a class="nav-link inline-block py-3 text-sm hover:text-primary hover:underline"
+                                        href={href} aria-current={currentPath === href ? 'page' : undefined}>
+                                        {label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </nav>
         </div>
         <p class="mt-6 border-t border-line pt-6 text-center text-sm text-slate-400">
-            © {currentYear}. {TEXTS_GENERAL.footer.licenseNotice} <a class="text-secondary underline underline-offset-4" href={LICENSE_LINK.href}>{LICENSE_LINK.label}</a>.
+            © {currentYear}. {texts.footer.licenseNotice} <a class="text-secondary underline underline-offset-4" href={LICENSE_LINK.href}>{LICENSE_LINK.label}</a>.
         </p>
     </div>
 </footer>

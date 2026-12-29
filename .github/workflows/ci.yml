@@ -18,15 +18,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v6
-        with:
-          version: 12.30.1
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test
-      # Activar cuando se configure y valide el mapper de Astro con TypeScript 7.
+      # Activar tras validar astro check con TypeScript 7.1+.
       # - run: pnpm run check
       - run: pnpm run build
       - run: pnpm run test:site
