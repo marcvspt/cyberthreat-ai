@@ -32,7 +32,7 @@ export const en: typeof es = {
     },
     header: {
         navigation: 'Main',
-        guideShort: 'Guide',
+        menu: 'Main menu',
         repositoryLink: 'GitHub',
         aboutMeLink: 'About me',
         supportButton: 'Support me',

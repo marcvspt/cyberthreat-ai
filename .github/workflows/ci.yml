@@ -24,7 +24,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run test
+        env:
+          NODE_ENV: test
       # Activar tras validar astro check con TypeScript 7.1+.
       # - run: pnpm run check
       - run: pnpm run build
+        env:
+          NODE_ENV: production
       - run: pnpm run test:site
+        env:
+          NODE_ENV: test

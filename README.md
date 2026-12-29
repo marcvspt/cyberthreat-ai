@@ -27,6 +27,8 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones, verifi
 
 ## Interfaz e imágenes
 
+En pantallas de menos de 48 rem, el menú hamburguesa agrupa la guía, GitHub, «Apóyame» y el selector de idioma. Se cierra al pulsar Escape o tocar fuera del menú.
+
 ![CyberThreat AI, analizador de IP, dominios y hashes](public/social.png)
 
 El formulario detecta el formato con el mismo validador que la API. Los ejemplos rellenan el campo sin hacer consultas. Los indicadores inválidos se corrigen antes del envío y el campo se conserva al terminar. La guía en `/es/guide` o `/en/guide` explica las fuentes, la confianza y los límites de la IA. En `/es/privacy` o `/en/privacy` se describe el tratamiento de los datos. Estas páginas se sirven desde Astro sin hidratar React.
@@ -63,7 +65,7 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
 2. Copia [.env.example](.env.example) como `.env` en la raíz y sustituye los marcadores de las cuatro claves para usar los servicios. Para las pruebas y el build local puedes conservar los valores ficticios. La cuota de ejemplo permite cinco solicitudes por IP en 60 segundos.
 
-   Las seis variables están declaradas como obligatorias en `env.schema`, dentro de `astro.config.mjs`, mediante `envField`. El backend las importa desde `astro:env/server`. Las claves enviadas por el usuario tienen prioridad sobre las del servidor; configurar claves en la UI no elimina los requisitos del esquema de entorno.
+   Las siete variables son obligatorias en `env.schema` de `astro.config.mjs` y están disponibles desde `astro:env/server`. Las claves enviadas por el usuario tienen prioridad sobre las del servidor, pero el esquema sigue exigiendo las claves del servidor.
 
 3. Inicia el servidor:
 
@@ -100,6 +102,14 @@ GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 - [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ## Configuración y persistencia
+
+### Entorno de ejecución
+
+Los scripts y las pruebas que se ejecutan directamente con Node.js leen las variables mediante `process.env`, por ejemplo `process.env.NODE_ENV`. Dentro de la aplicación, declara las variables con `envField` e impórtalas desde `astro:env/server` o `astro:env/client` según su contexto.
+
+Astro valida `NODE_ENV` con `envField.enum` y lo expone al servidor mediante `astro:env/server`. Si el proceso no lo define, Astro establece `development` al ejecutar `pnpm run dev` y `production` al ejecutar `pnpm run build`. Puedes dejarlo comentado en `.env`. CI usa `test` para las pruebas. En el servidor de producción, configura `NODE_ENV=production`.
+
+Por ahora, `NODE_ENV` no activa funciones de la aplicación. Cada futura función exclusiva de desarrollo requerirá que el servidor compruebe tanto `NODE_ENV === 'development'` como su propia bandera `DEV_*` en `true`. Las banderas se declararán con `envField.boolean` y tendrán `false` como valor predeterminado.
 
 ### Claves de API
 

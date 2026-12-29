@@ -9,12 +9,12 @@ const texts = getLocaleDict(locale);
 <button
     type="button"
     popovertarget="support-popover"
-    class="inline-flex min-h-11 w-11 items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/10 py-2 text-sm font-medium text-secondary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary sm:w-auto sm:px-3"
+    class="inline-flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-secondary transition hover:bg-primary/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary md:gap-2 md:rounded-full md:border md:border-primary/30 md:bg-primary/10"
 >
-    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current sm:size-4" stroke-width="1.75">
+    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-none stroke-current md:size-4" stroke-width="1.75">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <span class="sr-only sm:not-sr-only">{texts.header.supportButton}</span>
+    <span>{texts.header.supportButton}</span>
 </button>
 
 <div
