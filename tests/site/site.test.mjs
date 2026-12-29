@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import config from '../astro.config.mjs';
+import config from '../../astro.config.mjs';
 
 async function locations(file) {
-    const xml = await readFile(new URL(`../dist/${file}`, import.meta.url), 'utf8');
+    const xml = await readFile(new URL(`../../dist/${file}`, import.meta.url), 'utf8');
     return Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1].trim()).sort();
 }
 
@@ -29,7 +29,7 @@ test('Las seis páginas declaran su idioma, canónica, traducciones y tarjeta so
         const image = new URL(locale === 'en' ? '/social-en.png' : '/social.png', config.site).href;
         for (const suffix of ['', '/guide', '/privacy']) {
             const path = `/${locale}${suffix}`;
-            const html = await readFile(new URL(`../dist${path}/index.html`, import.meta.url), 'utf8');
+            const html = await readFile(new URL(`../../dist${path}/index.html`, import.meta.url), 'utf8');
             const head = html.split('</head>', 1)[0];
             const links = (head.match(/<link\b[^>]*>/g) ?? []).map(attributes);
             const meta = (head.match(/<meta\b[^>]*>/g) ?? []).map(attributes);
@@ -66,17 +66,17 @@ function assertPng(bytes, width, height) {
 }
 
 test('Las imágenes sociales y de iOS tienen las dimensiones anunciadas', async () => {
-    assertPng(await readFile(new URL('../dist/social.png', import.meta.url)), 1200, 630);
-    assertPng(await readFile(new URL('../dist/social-en.png', import.meta.url)), 1200, 630);
-    assertPng(await readFile(new URL('../dist/apple-touch-icon.png', import.meta.url)), 180, 180);
+    assertPng(await readFile(new URL('../../dist/social.png', import.meta.url)), 1200, 630);
+    assertPng(await readFile(new URL('../../dist/social-en.png', import.meta.url)), 1200, 630);
+    assertPng(await readFile(new URL('../../dist/apple-touch-icon.png', import.meta.url)), 180, 180);
 });
 
 test('El favicon SVG coincide con la marca y el ICO contiene los tres tamaños', async () => {
-    const source = await readFile(new URL('../src/assets/icon.svg', import.meta.url), 'utf8');
-    const svg = await readFile(new URL('../dist/favicon.svg', import.meta.url), 'utf8');
+    const source = await readFile(new URL('../../src/assets/icon.svg', import.meta.url), 'utf8');
+    const svg = await readFile(new URL('../../dist/favicon.svg', import.meta.url), 'utf8');
     assert.equal(svg.replaceAll('\r\n', '\n'), source.replaceAll('\r\n', '\n'));
 
-    const ico = await readFile(new URL('../dist/favicon.ico', import.meta.url));
+    const ico = await readFile(new URL('../../dist/favicon.ico', import.meta.url));
     assert.equal(ico.readUInt16LE(2), 1);
     assert.equal(ico.readUInt16LE(4), 3);
     const sizes = [];

@@ -7,12 +7,12 @@ Gracias por contribuir a CyberThreat AI, la aplicación para analizar indicadore
 1. Consulta [README.md](README.md) para configurar el proyecto, [package.json](package.json) para los requisitos de Node.js y scripts disponibles y [AGENTS.md](AGENTS.md) para conocer sus convenciones técnicas.
 2. Si colaboras desde un fork, crea una rama para tu cambio y mantén cada contribución enfocada en un objetivo.
 3. Implementa el cambio siguiendo la estructura, los componentes y los estilos existentes.
-4. Para cambios de código, configuración o contenido publicado, ejecuta `pnpm build`. Si modificas la interfaz o el contenido, revisa también el resultado con `pnpm preview` en móvil y escritorio, incluyendo navegación por teclado. Los cambios únicamente de documentación no requieren una compilación.
+4. Para cambios de código, configuración o contenido publicado, ejecuta desde la raíz `pnpm run test`, `pnpm run build` y `pnpm run test:site`, en ese orden. Si modificas la interfaz o el contenido, revisa también el resultado con `pnpm run preview` en móvil y escritorio, incluyendo navegación por teclado. Los cambios únicamente de documentación no requieren una compilación.
 5. Abre un pull request que explique qué cambia, por qué y cómo lo verificaste. Incluye capturas si modificas la interfaz y enlaza el issue relacionado cuando exista.
 
-Usa pnpm y conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml` coherentes con las dependencias. No edites salidas generadas en `dist/`, `.astro/`, `.netlify/` ni dependencias en `node_modules/`. No incluyas archivos `.env`, credenciales ni datos personales en commits, capturas o registros.
+Usa la versión de pnpm indicada en `packageManager` y conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml` coherentes con las dependencias. No edites salidas generadas en `dist/`, `.astro/`, `.netlify/` ni dependencias en `node_modules/`. No incluyas archivos `.env`, credenciales ni datos personales en commits, capturas o registros.
 
-Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los comandos del proyecto. El agente prepara los cambios e indica los comandos necesarios según [AGENTS.md](AGENTS.md). Indica siempre qué comprobaste y qué quedó pendiente. Ejecuta `pnpm test` para las pruebas de análisis y `pnpm run check` para comprobar tipos tras instalar las dependencias indicadas en el [README](README.md#comandos).
+Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los comandos del proyecto. El agente prepara los cambios e indica los comandos necesarios según [AGENTS.md](AGENTS.md). Indica siempre qué comprobaste y qué quedó pendiente. La comprobación de tipos se ejecuta por separado con `pnpm run check`. Consulta en el [README](README.md#comandos) el estado de compatibilidad con TypeScript 7.
 
 ## Convenciones del proyecto
 
@@ -28,14 +28,14 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 ## Qué comprobar según el cambio
 
 - **Validación y API:** revisa los tipos de IoC afectados, entradas inválidas, errores JSON y respuestas 429. `/api/health` confirma que la ruta responde, sin verificar proveedores.
-- **Fuentes y streaming:** comprueba el flujo de eventos, errores antes y durante SSE, advertencias parciales y ausencia de datos. Usa respuestas simuladas cuando sea posible; documenta qué casos se verificaron.
+- **Fuentes y streaming:** comprueba el flujo de eventos, errores antes y durante SSE, advertencias parciales y ausencia de datos. Usa siempre respuestas simuladas y documenta qué casos se verificaron.
 - **Claves y modelos:** revisa la prioridad de las claves de usuario, el fallback del servidor y la selección persistida del modelo, sin incluir credenciales en la evidencia.
 - **Interfaz:** revisa formulario, configuración y estados de carga, error y respuesta en móvil y escritorio.
 - **SEO y dominio:** tras el build, revisa sitemap, robots y canónicas. El dominio se define solo en `site` de `astro.config.mjs`; el endpoint usa `site.origin` para el referer de OpenRouter y la marca compartida para `X-Title`. Comprueba estos consumidores al cambiarlo.
 
-Las consultas reales a proveedores pueden consumir cuota o generar cargos. Para cambios únicamente de documentación, verifica rutas y contratos por inspección, sin realizar análisis reales.
+Coloca la lógica aislada en `tests/unit/` y las interacciones entre capas en `tests/integration/`. Comparte datos ficticios en `tests/fixtures/` y utilidades en `tests/helpers/`. Las pruebas de `tests/site/` leen un build reciente. Todas las pruebas deben funcionar sin red, proveedores reales ni credenciales reales. Para cambios únicamente de documentación, verifica rutas y contratos por inspección, sin realizar análisis reales.
 
-Actualiza [README.md](README.md) si cambian configuración, endpoints o comportamiento público, y [AGENTS.md](AGENTS.md) si cambian arquitectura, contratos, variables o convenciones.
+Actualiza [README.md](README.md) y [.env.example](.env.example) cuando cambie el esquema de entorno. Actualiza el README si cambian comandos, configuración, endpoints o comportamiento público, y [AGENTS.md](AGENTS.md) si cambian arquitectura, contratos, variables o convenciones.
 
 ## Mensajes de commit
 

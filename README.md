@@ -33,7 +33,7 @@ El formulario detecta el formato con el mismo validador que la API. Los ejemplos
 
 El informe muestra la hora local de inicio, las métricas y las advertencias. Al terminar, destaca el veredicto y la confianza estimada por la IA si siguen el formato esperado. El resto del texto se conserva, incluso cuando el modelo responde con otro formato. Se puede copiar el indicador, copiar el informe con su evidencia, descargar el resultado en JSON y repetir la consulta con la configuración actual. Una nueva consulta consume cuota. Si el navegador bloquea el portapapeles, la interfaz selecciona el texto en un campo de solo lectura para copiarlo manualmente. Los informes pueden incluir información sensible.
 
-El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y las imágenes sociales de 1200 × 630 px en español (`social.png`) e inglés (`social-en.png`), ejecuta `node scripts/brand.mjs` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. Revisa los archivos de `public/` antes de versionarlos.
+El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y las imágenes sociales de 1200 × 630 px en español (`social.png`) e inglés (`social-en.png`), ejecuta `pnpm run assets:brand` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. La generación es manual y queda fuera de la instalación, el desarrollo, el build y CI. Revisa los archivos de `public/` antes de versionarlos.
 
 ### Indicadores de ejemplo
 
@@ -50,7 +50,7 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 ### Requisitos
 
 - Node.js **24 o superior**, según `engines.node` en `package.json`.
-- `pnpm` disponible en el entorno.
+- pnpm 12.30.1, fijado en `packageManager` de `package.json` para desarrollo y CI.
 - Claves de los proveedores que quieras utilizar. Robtex no requiere clave en el flujo actual.
 
 ### Instalación y configuración
@@ -61,16 +61,7 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
    pnpm install
    ```
 
-2. Crea un archivo `.env` en la raíz y sustituye los valores de ejemplo:
-
-   ```env
-   VIRUSTOTAL_API_KEY=your-virustotal-apikey
-   ABUSEIPDB_API_KEY=your-abuseipdb-apikey
-   POLYSWARM_API_KEY=your-polyswarm-apikey
-   OPENROUTER_API_KEY=your-openrouter-apikey
-   RATE_LIMIT_POINTS=5
-   RATE_LIMIT_DURATION=60
-   ```
+2. Copia [.env.example](.env.example) como `.env` en la raíz y sustituye los marcadores de las cuatro claves para usar los servicios. Para las pruebas y el build local puedes conservar los valores ficticios. La cuota de ejemplo permite cinco solicitudes por IP en 60 segundos.
 
    Las seis variables están declaradas como obligatorias en `env.schema`, dentro de `astro.config.mjs`, mediante `envField`. El backend las importa desde `astro:env/server`. Las claves enviadas por el usuario tienen prioridad sobre las del servidor; configurar claves en la UI no elimina los requisitos del esquema de entorno.
 
@@ -90,18 +81,22 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 | `pnpm run dev` | Iniciar el servidor de desarrollo |
 | `pnpm run build` | Compilar con el adaptador configurado y generar el sitemap |
 | `pnpm run preview` | Ejecutar el comando de preview de Astro para la configuración actual |
-| `pnpm test` | Verificar normalización, errores, cancelación y SSE con respuestas simuladas |
+| `pnpm run test` | Verificar normalización, errores, cancelación y SSE con respuestas simuladas |
 | `pnpm run test:site` | Verificar el sitemap, las canónicas, los enlaces hreflang, las redirecciones 301, las tarjetas sociales de ambos idiomas, el icono de iOS y los favicons después de compilar |
-| `pnpm run check` | Sincronizar los tipos de Astro y comprobar TypeScript |
-| `pnpm exec astro` | Acceder a la CLI de Astro |
+| `pnpm run check` | Comprobar tipos con `astro check` |
+| `pnpm run assets:brand` | Regenerar manualmente los recursos de `public/` desde la raíz |
+| `pnpm run astro` | Acceder a la CLI de Astro |
 
-`pnpm run check` sincroniza los tipos de Astro y ejecuta TypeScript 7.1+ sin emitir archivos. La comprobación de componentes `.astro` sigue pendiente de configurar el [mapper experimental de Astro](https://github.com/withastro/astro/tree/main/packages/language-tools/ts-content-mapper#usage). El comando incluye `--runExternalCode`, así que revisa los paquetes que se añadan a `contentMappers` antes de ejecutarlo.
+Desde la raíz, ejecuta `pnpm run test` para las pruebas unitarias (`tests/unit/`) y de integración local (`tests/integration/`). Usan `node:test`, `node:assert/strict` y datos ficticios, sin red ni dependencia de `dist/`. Después ejecuta `pnpm run build` y `pnpm run test:site` en ese orden. Las pruebas de `tests/site/` necesitan el resultado de esa compilación.
+
+> [!WARNING]
+> `pnpm run check` ejecuta `astro check` y puede fallar con TypeScript 7. El proyecto mantiene TypeScript 7.1+ y deja esta comprobación desactivada en CI hasta validar la compatibilidad.
 
 ### Integración continua
 
 GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 
-- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap, los metadatos de las seis páginas y las imágenes de marca. El paso `pnpm run check` queda desactivado hasta validar el mapper.
+- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap, los metadatos de las seis páginas y las imágenes de marca.
 - [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ## Configuración y persistencia
@@ -110,7 +105,7 @@ GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 
 El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
 
-Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. `.env` y `.env.production` están excluidos mediante `.gitignore`.
+Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. El esquema solo define variables secretas de servidor, sin parámetros públicos ni variables adicionales para operaciones locales.
 
 ### Modelos
 
@@ -339,8 +334,9 @@ El dominio se define únicamente en `site` de `astro.config.mjs`. Las canónicas
 - [ ] Revisar la interfaz en ambos idiomas en móvil, tableta y escritorio.
 - [ ] Auditar el rendimiento, la accesibilidad y el SEO con Lighthouse.
 - [ ] Validar con un lector de pantalla la navegación, el formulario y los avisos de progreso, error y resultado.
-- [ ] Probar el análisis completo en ambos idiomas con proveedores CTI reales y OpenRouter.
-- [ ] Configurar y validar `@astrojs/ts-content-mapper` para comprobar los tipos de los archivos `.astro` con TypeScript 7.1+.
+- [ ] Revisar el análisis completo en ambos idiomas con respuestas simuladas de CTI y OpenRouter.
+- [ ] Mover `@types/react` y `@types/react-dom` a `devDependencies` cuando el propietario pueda sincronizar `pnpm-lock.yaml`.
+- [ ] Validar `astro check` con TypeScript 7.1+ en los archivos `.astro`, `.ts` y `.tsx` antes de activar el paso en CI.
 - [ ] Tras el despliegue, comprobar que las tarjetas sociales muestran el título, la descripción y la imagen en el idioma de cada página.
 - [ ] Revisar la indexación de las seis páginas en Google Search Console.
 
