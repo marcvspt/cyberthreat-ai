@@ -21,6 +21,8 @@ export const LICENSE_LINK: LinkItem = {
     href: 'https://github.com/marcvspt/cyberthreat-ai/blob/master/LICENSE',
 };
 
+export const OPERATOR = { name: 'marcvspt', email: 'marcvspt@gmail.com' };
+
 export function getLinks(locale: LocaleCode) {
     const texts = getLocaleDict(locale);
     const HEADER_LINKS = {
@@ -33,16 +35,22 @@ export function getLinks(locale: LocaleCode) {
         { id: 'github', label: texts.social.github, href: 'https://github.com/marcvspt' },
         { id: 'hackthebox', label: texts.social.hackthebox, href: 'https://app.hackthebox.com/profile/935643' },
         { id: 'x', label: texts.social.x, href: 'https://x.com/marcvspt' },
-        { id: 'email', label: texts.social.email, href: 'mailto:marcvspt@gmail.com' },
+        { id: 'email', label: texts.social.email, href: `mailto:${OPERATOR.email}` },
     ];
+
+    const authorities: LinkItem = {
+        id: 'authorities', label: texts.privacy.authorities,
+        href: `https://www.edpb.europa.eu/about-edpb/our-members_${locale}`,
+    };
 
     const PAGES = {
         home: { id: 'home', label: texts.common.start, href: `/${locale}` },
         guide: { id: 'guide', label: texts.common.guide, href: `/${locale}/guide` },
         privacy: { id: 'privacy', label: texts.common.privacy, href: `/${locale}/privacy` },
+        terms: { id: 'terms', label: texts.common.terms, href: `/${locale}/terms` },
     } satisfies Record<string, LinkItem>;
 
-    return { HEADER_LINKS, SOCIAL_DATA, PAGES };
+    return { HEADER_LINKS, SOCIAL_DATA, PAGES, authorities };
 }
 
 export type PageId = keyof ReturnType<typeof getLinks>['PAGES'];

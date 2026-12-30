@@ -1,23 +1,14 @@
 # CyberThreat AI
 
-> Proyecto creado para la [Hackaton Midudev + CubePath 2026](https://github.com/midudev/hackaton-cubepath-2026), lee mi propuesta en la [Issue #178](https://github.com/midudev/hackaton-cubepath-2026/issues/178). Puedes probar el proyecto en [https://ctai.marcvspt.tech](https://ctai.marcvspt.tech).
-
 Analiza indicadores de compromiso (IoC) con múltiples fuentes de inteligencia de amenazas y obtiene un veredicto razonado en español o inglés mediante modelos de IA a través de OpenRouter.
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones, verificar los cambios y seguir la convención de mensajes de commit.
+**[Probar la aplicación](https://ctai.marcvspt.tech)** · [Guía](https://ctai.marcvspt.tech/es/guide) · [English](https://ctai.marcvspt.tech/en)
 
-**[Probar la aplicación](https://ctai.marcvspt.tech)**
+> Proyecto creado para la [Hackaton Midudev + CubePath 2026](https://github.com/midudev/hackaton-cubepath-2026), lee mi propuesta en la [Issue #178](https://github.com/midudev/hackaton-cubepath-2026/issues/178).
 
 ## Qué puedes hacer
 
-- Consultar un IoC por análisis: IPv4, IPv6, dominio, MD5, SHA1 o SHA256.
-- Combinar información de VirusTotal, AbuseIPDB, Robtex y PolySwarm según el tipo de indicador.
-- Recibir la respuesta de IA en tiempo real mediante Server-Sent Events (SSE), con Markdown renderizado por Streamdown.
-- Revisar la evidencia de cada fuente y cancelar un análisis en curso desde el formulario.
-- Seleccionar un modelo y ver el modelo que OpenRouter ha utilizado realmente, cuando lo informa.
-- Configurar claves propias desde la interfaz, con fallback a las claves del servidor.
-- Consultar advertencias por fuente cuando una consulta falla o no encuentra datos.
-- Apoyar el proyecto desde el botón «Apóyame» de la navegación, que abre un menú con enlaces a Buy Me a Coffee y GitHub Sponsors.
+Consulta un indicador por análisis y compara las métricas y advertencias de las fuentes que corresponden a su formato. Puedes elegir el modelo, usar claves propias y ver qué modelo generó el informe si OpenRouter lo comunica.
 
 | Indicador | Fuentes consultadas | Tipo mostrado en la UI |
 | --- | --- | --- |
@@ -25,17 +16,20 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar contribuciones, verifi
 | Dominio | VirusTotal, Robtex | `domain` |
 | MD5 / SHA1 / SHA256 | VirusTotal, PolySwarm | `hash/md5`, `hash/sha1`, `hash/sha256` |
 
-## Interfaz e imágenes
-
-En pantallas de menos de 48 rem, el menú hamburguesa agrupa la guía, GitHub, «Apóyame» y el selector de idioma. Se cierra al pulsar Escape o tocar fuera del menú.
+### Interfaz e imágenes
 
 ![CyberThreat AI, analizador de IP, dominios y hashes](public/social.png)
 
-El formulario detecta el formato con el mismo validador que la API. Los ejemplos rellenan el campo sin hacer consultas. Los indicadores inválidos se corrigen antes del envío y el campo se conserva al terminar. La guía en `/es/guide` o `/en/guide` explica las fuentes, la confianza y los límites de la IA. En `/es/privacy` o `/en/privacy` se describe el tratamiento de los datos. Estas páginas se sirven desde Astro sin hidratar React.
+En pantallas de menos de 48 rem, el menú hamburguesa agrupa la guía, GitHub, «Apóyame» y el selector de idioma. Se cierra al pulsar Escape o tocar fuera del menú. Puedes apoyar el proyecto desde el botón «Apóyame» de la navegación, que abre un menú con enlaces a Buy Me a Coffee y GitHub Sponsors.
+
+## Cómo empezar
+
+1. Abre la aplicación y elige ES o EN. La [guía en inglés](https://ctai.marcvspt.tech/en/guide) y la guía en español explican las fuentes, la confianza y los límites de la IA.
+2. Pega un indicador o pulsa «Probar con». El ejemplo solo rellena el campo. El formulario usa el mismo validador que la API y permite corregir el formato antes de enviar.
+3. Revisa el modelo y las [claves de API](#claves-de-api). Pulsa «Iniciar análisis» para consultar las fuentes. Puedes cancelar la solicitud y conservar el indicador.
+4. Contrasta la respuesta progresiva con la evidencia de cada proveedor. Si faltan datos, revisa las advertencias antes de repetir la consulta.
 
 El informe muestra la hora local de inicio, las métricas y las advertencias. Al terminar, destaca el veredicto y la confianza estimada por la IA si siguen el formato esperado. El resto del texto se conserva, incluso cuando el modelo responde con otro formato. Se puede copiar el indicador, copiar el informe con su evidencia, descargar el resultado en JSON y repetir la consulta con la configuración actual. Una nueva consulta consume cuota. Si el navegador bloquea el portapapeles, la interfaz selecciona el texto en un campo de solo lectura para copiarlo manualmente. Los informes pueden incluir información sensible.
-
-El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y las imágenes sociales de 1200 × 630 px en español (`social.png`) e inglés (`social-en.png`), ejecuta `pnpm run assets:brand` desde la raíz con las dependencias instaladas. El generador usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. La generación es manual y queda fuera de la instalación, el desarrollo, el build y CI. Revisa los archivos de `public/` antes de versionarlos.
 
 ### Indicadores de ejemplo
 
@@ -47,11 +41,61 @@ Los botones «Probar con» usan los valores de `src/lib/catalog/ioc-examples.ts`
 
 Los proveedores pueden devolver resultados distintos o carecer de datos para estos ejemplos. Úsalos solo como indicadores de consulta, sin visitar el dominio ni conectarte a las IP.
 
+### Roadmap
+
+- [ ] Ampliar la documentación con ejemplos de respuesta de cada proveedor.
+- [ ] Analizar varios IoCs separados por comas, punto y coma o saltos de línea.
+- [ ] Importar lotes de indicadores desde CSV.
+- [ ] Añadir cuentas de usuario e historial de búsquedas y respuestas.
+- [ ] Incorporar caché de consultas y análisis recientes.
+- [ ] Integrar más fuentes de inteligencia de amenazas.
+
+<a id="arquitectura"></a>
+
+## Tecnologías y arquitectura
+
+### Stack
+
+| Tecnología | Función |
+| --- | --- |
+| Astro + `@astrojs/react` | Sitio, SSR, endpoints e integración con React |
+| React + TypeScript | Interfaz interactiva y tipos |
+| Tailwind CSS 4 + `@tailwindcss/vite` | Estilos |
+| Zod, importado desde `astro/zod` | Validación de IoCs |
+| `streamdown/core` | Renderizado de Markdown bajo demanda durante el streaming, sin el analizador de HTML crudo. Vite prepara este módulo al iniciar el servidor de desarrollo mediante `optimizeDeps.include`. |
+| `rate-limiter-flexible` | Límite de consultas por IP |
+| `@astrojs/sitemap` | Generación del sitemap |
+| `@astrojs/netlify` | Adaptador configurado para el build |
+| OpenRouter | Acceso a modelos de IA |
+| VirusTotal, AbuseIPDB, PolySwarm y Robtex | Inteligencia de amenazas |
+
+Las versiones exactas y los requisitos de Node.js están en `package.json`; las dependencias resueltas están en `pnpm-lock.yaml`.
+
+Recursos visuales: [Tabler Icons](https://tabler.io/icons), [Heroicons](https://heroicons.com/) y [SVGl](https://svgl.app/). Herramienta de apoyo al desarrollo: [GitHub Copilot](https://github.com/copilot/).
+
+### Flujo y módulos
+
+Astro prerenderiza las ocho páginas localizadas y atiende las solicitudes de la API en el servidor. Las páginas de guía, privacidad y términos se sirven sin hidratar React. La portada hidrata `App.tsx` con `client:load`. React gestiona el formulario, las claves, la selección de modelo y la respuesta progresiva mediante Server-Sent Events (SSE).
+
+```text
+Formulario React
+    → GET /api/ctai: rate limit y validación del IoC/modelo
+    → Análisis por tipo: consultas paralelas a proveedores CTI
+    → OpenRouter (solo con evidencia): generación del veredicto en el idioma solicitado
+    → SSE: metadatos, advertencias y respuesta progresiva en la UI
+```
+
+### Textos de la aplicación
+
+La raíz redirige a `/es`. El selector ES/EN abre la página equivalente en el otro idioma. Al recargar se pierden el informe actual y las claves que solo estén en memoria. Las páginas se generan desde `src/pages/[locale]/`.
+
+Los identificadores de eventos, modelos, proveedores y almacenamiento permanecen independientes de las etiquetas visibles. Los diccionarios de `src/lib/i18n/es.ts` y `en.ts` comparten estructura y tipos. Astro usa `getLocaleDict` y React usa `LocaleProvider` y `useLocaleDict`. El prompt y el Markdown generado por la IA se mantienen fuera del catálogo, al igual que la documentación del repositorio.
+
 ## Desarrollo local
 
 ### Requisitos
 
-- Node.js **26 o superior**, según `engines.node` en `package.json`.
+- Node.js **>= 26.0.0**, según `engines.node` en [package.json](package.json).
 - pnpm en la versión fijada en `packageManager` de `package.json` para desarrollo y CI.
 - Claves de los proveedores que quieras utilizar. Robtex no requiere clave en el flujo actual.
 
@@ -65,8 +109,6 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
 2. Copia [.env.example](.env.example) como `.env` en la raíz y sustituye los marcadores de las cuatro claves para usar los servicios. Para las pruebas y el build local puedes conservar los valores ficticios. La cuota de ejemplo permite cinco solicitudes por IP en 60 segundos.
 
-   El esquema de Astro exige siete variables privadas de servidor y un origen público (`SITE_URL`). Las claves enviadas por el usuario tienen prioridad sobre las del servidor, pero el esquema sigue exigiendo las claves del servidor.
-
 3. Para desarrollo, conserva `SITE_URL=http://localhost:4321` y `NODE_ENV=development` en `.env`. Si el proceso no define `SITE_URL`, la configuración usa `loadEnvFile` de Node.js para cargar `.env` antes de validar el origen. Las variables ya definidas en el proceso tienen prioridad.
 
 4. Inicia el servidor:
@@ -77,78 +119,96 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
    Abre [localhost:4321](http://localhost:4321).
 
-### Comandos
+<a id="entorno-de-ejecución"></a>
 
-| Comando | Propósito |
-| --- | --- |
-| `pnpm install` | Instalar las dependencias |
-| `pnpm run dev` | Iniciar el servidor de desarrollo |
-| `pnpm run build` | Compilar con el adaptador configurado y generar el sitemap |
-| `pnpm run preview` | Ejecutar el comando de preview de Astro para la configuración actual |
-| `pnpm run test` | Verificar normalización, errores, cancelación y SSE con respuestas simuladas |
-| `pnpm run test:site` | Verificar el sitemap, las canónicas, los enlaces hreflang, las redirecciones 301, las tarjetas sociales de ambos idiomas, el icono de iOS y los favicons después de compilar |
-| `pnpm run check` | Comprobar tipos con `astro check` |
-| `pnpm run assets:brand` | Regenerar manualmente los recursos de `public/` desde la raíz |
-| `pnpm run astro` | Acceder a la CLI de Astro |
+## Variables de entorno
 
-Desde la raíz, ejecuta `pnpm run test` para las pruebas unitarias (`tests/unit/`) y de integración local (`tests/integration/`). Usan `node:test`, `node:assert/strict` y datos ficticios, sin red ni dependencia de `dist/`. Después ejecuta `pnpm run build` y `pnpm run test:site` en ese orden. Las pruebas de `tests/site/` necesitan el resultado de esa compilación.
+[astro.config.mjs](astro.config.mjs) valida estos ocho campos de servidor. Usa [.env.example](.env.example) como referencia local. Las claves propias tienen prioridad en cada solicitud y el esquema sigue exigiendo las cuatro claves del servidor.
 
-> [!WARNING]
-> `pnpm run check` ejecuta `astro check` y puede fallar con TypeScript 7. El proyecto mantiene TypeScript 7.1+ y deja esta comprobación desactivada en CI hasta validar la compatibilidad.
+| Variable | Finalidad | Obligatoria | Alcance | Entorno |
+| --- | --- | --- | --- | --- |
+| `SITE_URL` | Origen HTTP o HTTPS sin subruta, por ejemplo `http://localhost:4321` | Sí | Servidor, pública | Desarrollo, build y verificación del sitio |
+| `NODE_ENV` | Modo de ejecución | Sí | Servidor, privada | `development`, `test` o `production` |
+| `VIRUSTOTAL_API_KEY` | Reputación de los seis formatos | Sí | Servidor, privada | Aplicación y build |
+| `ABUSEIPDB_API_KEY` | Reportes de IP | Sí | Servidor, privada | Aplicación y build |
+| `POLYSWARM_API_KEY` | Detecciones de hashes | Sí | Servidor, privada | Aplicación y build |
+| `OPENROUTER_API_KEY` | Generación del veredicto | Sí | Servidor, privada | Aplicación y build |
+| `RATE_LIMIT_POINTS` | Solicitudes por IP, entero positivo | Sí | Servidor, privada | Aplicación y build |
+| `RATE_LIMIT_DURATION` | Ventana en segundos, entero positivo | Sí | Servidor, privada | Aplicación y build |
 
-### Integración continua
+Si el proceso no define `NODE_ENV`, Astro establece `development` en desarrollo y `production` al compilar. Puedes comentar esa línea en el `.env` local. Configura `production` en el servidor de producción. CI usa `test` en las dos etapas de pruebas. Actualmente ninguna función depende de una bandera de desarrollo.
 
-GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
+## Comandos
 
-- [Integridad del sitio](.github/workflows/ci.yml) instala las dependencias con el lockfile congelado, ejecuta las pruebas simuladas, compila con claves ficticias y verifica los dos XML del sitemap, los metadatos de las seis páginas y las imágenes de marca.
-- [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
+Desde la raíz, con Node.js y pnpm. Instala las dependencias antes de ejecutar los comandos de Astro y las pruebas individuales.
 
-## Configuración y persistencia
-
-### Entorno de ejecución
-
-Los scripts y las pruebas que se ejecutan directamente con Node.js leen las variables mediante `process.env`, por ejemplo `process.env.NODE_ENV`. Dentro de la aplicación, declara las variables con `envField` e impórtalas desde `astro:env/server` o `astro:env/client` según su contexto.
-
-Astro valida `NODE_ENV` con `envField.enum` y lo expone al servidor mediante `astro:env/server`. Si el proceso no lo define, Astro establece `development` al ejecutar `pnpm run dev` y `production` al ejecutar `pnpm run build`. Puedes dejarlo comentado en `.env`. CI usa `test` para las pruebas. En el servidor de producción, configura `NODE_ENV=production`.
-
-Por ahora, `NODE_ENV` no activa funciones de la aplicación. Cada futura función exclusiva de desarrollo requerirá que el servidor compruebe tanto `NODE_ENV === 'development'` como su propia bandera `DEV_*` en `true`. Las banderas se declararán con `envField.boolean` y tendrán `false` como valor predeterminado.
-
-### Claves de API
-
-El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
-
-Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. `SITE_URL` es pública y se utiliza para generar URLs visibles en el sitio.
-
-### Modelos
-
-`src/lib/catalog/models.ts` centraliza la lista (`AVAILABLE_MODELS`), el valor por defecto (`DEFAULT_MODEL`) y la validación (`isAllowedModel`) para la UI y el servidor.
-
-| ID permitido | Uso |
-| --- | --- |
-| `openrouter/auto` | Modelo por defecto |
-| `openrouter/free` | Selección de modelos gratuitos de OpenRouter |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo seleccionable |
-| `google/gemma-4-26b-a4b-it:free` | Modelo seleccionable |
-| `liquid/lfm-3-1.7b:free` | Modelo seleccionable |
-
-Si `model` no se envía o no está permitido, el servidor utiliza `openrouter/auto`. Esta tabla refleja la lista configurada en el proyecto, no una garantía de disponibilidad del proveedor.
-
-La selección se guarda bajo `ctai:selected-model` y se recupera después del montaje para mantener coherente la hidratación SSR. Si el valor guardado no está permitido o falla la lectura, se conserva el default. Si falla la escritura, la selección sigue disponible en memoria durante la sesión del componente.
-
-### Rate limit
-
-`/api/ctai` usa `RateLimiterMemory` de `rate-limiter-flexible`, configurado en `src/pages/api/ctai.ts`:
-
-| Variable | Significado | Valor de ejemplo |
+| Invocación | Finalidad | Requisitos y efectos |
 | --- | --- | --- |
-| `RATE_LIMIT_POINTS` | Solicitudes permitidas por IP durante la ventana | `5` |
-| `RATE_LIMIT_DURATION` | Duración de la ventana en segundos | `60` |
+| `pnpm install` | Preparar el entorno local | Instala dependencias y puede actualizar el lockfile |
+| `pnpm install --frozen-lockfile` | Instalación de CI | Exige un lockfile sincronizado y lo conserva |
+| `pnpm run dev` | Desarrollo | Usa el entorno de Astro e inicia el servidor local |
+| `pnpm run build` | Compilar para producción | Usa el entorno de Astro y genera `dist/`, sitemap y artefactos del adaptador sin publicar |
+| `pnpm run preview` | Previsualización local de Astro | Requiere un build y soporte del adaptador |
+| `pnpm run check` | Diagnóstico de tipos | Carga la configuración de Astro. Consulta la [limitación de compatibilidad](#verificación) |
+| `pnpm run test` | Pruebas unitarias e integración local | Datos simulados, sin credenciales ni build |
+| `pnpm run test:site` | Verificar las páginas generadas | Lee `dist/` con el mismo `SITE_URL` del build |
+| `pnpm run assets:brand` | Regenerar la marca manualmente | Sobrescribe cinco recursos de `public/` sin archivo de entorno. `pnpm run assets:brand --help` muestra la ayuda |
+| `pnpm run ci` | Reproducir la integración continua | Instala con lockfile congelado, prueba, compila con datos ficticios y verifica el sitio |
+| `pnpm run security` | Revisar dependencias, código y secretos | Requiere Git, Docker con contenedores Linux y acceso al registro de paquetes y a las imágenes |
+| `pnpm run astro` | Abrir la CLI de Astro | Los efectos dependen del subcomando |
+| `pnpm audit --audit-level high` | Revisar dependencias en el flujo de seguridad | Consulta el registro y señala vulnerabilidades de gravedad alta o superior |
 
-Ambos valores deben ser enteros positivos. El contador se consume antes de validar el IoC, por lo que las solicitudes inválidas también cuentan. El estado reside en memoria de cada proceso: se reinicia con el proceso y no se comparte entre instancias.
+## Organización del proyecto
 
-La IP se toma de `APIContext.clientAddress`, que el adaptador de Netlify configura con `context.ip`. Si el adaptador no entrega una IPv4 o IPv6 válida, las solicitudes sin dirección comparten el límite `unknown`. Antes de desplegar detrás de un proxy en otro runtime, comprueba que el adaptador reciba la IP real de una fuente de confianza. Si el servicio requiere un límite global entre varias instancias, el contador debe compartirse entre ellas.
+```text
+src/
+├── assets/       Originales de marca
+├── components/   Interfaz Astro y React
+├── layouts/      Estructura compartida
+├── lib/          Catálogos, idiomas, tipos, servidor y cliente
+├── pages/        Páginas localizadas, API y robots
+└── styles/       Tema global
+public/           Archivos con URL estable
+scripts/assets/   Generador de marca
+scripts/ci/       Verificaciones locales de integración y seguridad
+tests/            unit, integration, site, fixtures y helpers
+```
 
-## API
+| Ruta | Responsabilidad |
+| --- | --- |
+| `src/components/` | Interfaz React y componentes Astro |
+| `src/lib/ui/` | Hooks de análisis, claves y modelo y validación de metadatos del cliente |
+| `src/lib/sse.ts` | Lector SSE compartido entre el navegador y el servidor |
+| `src/layouts/BaseLayout.astro` | Layout, metadatos y canonical |
+| `src/pages/api/ctai.ts` | Endpoint de análisis y rate limit |
+| `src/pages/api/health.ts` | Endpoint de estado |
+| `src/pages/robots.txt.ts` | Reglas de rastreo y enlace al sitemap |
+| `src/lib/server/request.ts` | Resolución de tipo, modelo y claves de la solicitud |
+| `src/lib/server/http.ts` | Respuestas JSON e IP del cliente |
+| `src/lib/server/analysis.ts` | Orquestación de fuentes y detección de ausencia de datos |
+| `src/lib/server/sse.ts` | Formato de eventos y flujo sin datos |
+| `src/lib/server/openrouter.ts` | Consulta a OpenRouter y producción de SSE |
+| `src/lib/server/prompts/analysis.ts` | Prompt del veredicto, separado del copy de interfaz |
+| `src/lib/server/errors.ts` | Errores de proveedores y mensajes para el cliente |
+| `src/lib/server/analysis/` | Consultas por IP, dominio y hash |
+| `src/lib/server/providers/` | Consultas CTI, validación y normalización de métricas por proveedor |
+| `src/lib/validation/ioc.ts` | Validación de indicadores con Zod |
+| `src/lib/ui/ctai-client.ts` | Consumo SSE, cabeceras de claves y mensajes del cliente |
+| `src/lib/catalog/models.ts` | Lista de modelos, default y validación compartida |
+| `src/lib/site.ts` | Marca y descripción predeterminadas |
+| `src/lib/links.ts` | Enlaces de encabezado, redes, recursos y licencia |
+| `src/lib/types/` | Tipos separados de análisis, claves, modelos y sitio |
+| `src/styles/global.css` | Estilos globales y configuración de tema |
+
+Los imports internos usan los alias `@/pages/*`, `@/layouts/*`, `@/components/*`, `@/assets/*`, `@/styles/*` y `@/lib/*`, con extensión real explícita e imports al archivo concreto, sin barrels ni reexportaciones de conveniencia. Los tipos se importan directamente desde `src/lib/types/`; los hooks no los reexportan. Los módulos `server/` se consumen exclusivamente desde servidor; el navegador utiliza `ui/`, catálogos y tipos compartidos. Los enlaces tienen `id`, `label` y `href`, independientes de las etiquetas visibles.
+
+### Recursos de marca
+
+El encabezado usa `src/assets/icon.svg` y el nombre como texto. Para sincronizar los favicons SVG e ICO (16, 32 y 48 px), el icono de iOS (180 px) y las imágenes sociales de 1200 × 630 px en español (`social.png`) e inglés (`social-en.png`), ejecuta `pnpm run assets:brand` desde la raíz con las dependencias instaladas. [El generador](scripts/assets/brand.mjs) usa el icono, `src/assets/signal.svg` y el motor Sharp resuelto desde Astro. La generación es manual y queda fuera de la instalación, el desarrollo, el build y CI. Revisa los archivos de `public/` antes de versionarlos.
+
+<a id="api"></a>
+
+## API e integraciones
 
 ### Estado del servicio
 
@@ -176,9 +236,7 @@ GET /api/ctai?ioc=<indicador>&model=<modelo>&lang=<es|en>
 | `model` | No | ID permitido; usa el default si falta o no es válido |
 | `lang` | No | `es` por defecto o `en`. Define el idioma de errores, métricas, advertencias y veredicto. Otros valores devuelven HTTP 400. |
 
-El indicador y el modelo se envían en la URL y podrían quedar en registros del servidor o del proxy. Evita enviar indicadores confidenciales. Los endpoints devuelven `X-Robots-Tag: noindex`.
-
-Puedes enviar claves propias mediante estas cabeceras opcionales:
+Las rutas son públicas. Las claves opcionales sustituyen las del servidor para el proveedor correspondiente. Ambos endpoints devuelven `X-Robots-Tag: noindex`.
 
 | Cabecera | Proveedor |
 | --- | --- |
@@ -187,7 +245,7 @@ Puedes enviar claves propias mediante estas cabeceras opcionales:
 | `X-AbuseIPDB-Key` | AbuseIPDB |
 | `X-Polyswarm-Key` | PolySwarm |
 
-Ejemplos con `curl` (`curl.exe` en PowerShell si `curl` es un alias):
+Estos ejemplos hacen consultas reales y pueden consumir cuota. Usa `curl` (`curl.exe` en PowerShell si `curl` es un alias):
 
 ```sh
 curl -N --get "http://localhost:4321/api/ctai" --data-urlencode "ioc=67.43.235.122" --data-urlencode "model=openrouter/auto"
@@ -232,89 +290,53 @@ Los errores anteriores al inicio del stream usan JSON. Un error durante el strea
 | --- | --- | --- |
 | `400` | Falta el indicador | `{ "error": "Falta el parámetro de IoC" }` |
 | `400` | Indicador no válido | `{ "error": "Tipo de IoC desconocido" }` |
+| `400` | Idioma no admitido | `{ "error": "Idioma no admitido. Usa es o en." }` |
 | `429` | Límite de solicitudes superado | `{ "error": "Demasiadas solicitudes", "retryAfterSeconds": 12 }` |
 | `500` | Error de fuentes o de configuración antes del stream | `{ "error": "…", "stage": "ioc", "errorType": "api_unavailable" }` |
 
 Las respuestas `429` incluyen `Retry-After`, `X-RateLimit-Limit` y `X-RateLimit-Window`. El servidor distingue un error explícito de generación (`model_error`), un cierre sin texto visible (`empty_response`), el límite de generación (`token_limit`, 700 tokens configurados) y el filtrado del proveedor (`content_filter`). La interfaz conserva la evidencia y descarta el texto parcial. No se reintenta la consulta ni se revelan mensajes internos del proveedor.
 
-## Arquitectura
+### Modelos
 
-### Textos de la aplicación
+`src/lib/catalog/models.ts` centraliza la lista (`AVAILABLE_MODELS`), el valor por defecto (`DEFAULT_MODEL`) y la validación (`isAllowedModel`) para la UI y el servidor.
 
-La raíz redirige a `/es`. El selector ES/EN abre la página equivalente en el otro idioma. Al recargar se pierden el informe actual y las claves que solo estén en memoria. Las páginas se generan desde `src/pages/[locale]/`.
-
-Los identificadores de eventos, modelos, proveedores y almacenamiento permanecen independientes de las etiquetas visibles. Los diccionarios de `src/lib/i18n/es.ts` y `en.ts` comparten estructura y tipos. Astro usa `getLocaleDict` y React usa `LocaleProvider` y `useLocaleDict`. El prompt y el Markdown generado por la IA se mantienen fuera del catálogo, al igual que la documentación del repositorio.
-
-### Flujo y módulos
-
-Astro sirve la estructura del sitio y los endpoints. La página principal hidrata `App.tsx` con `client:load`; React gestiona el formulario, las claves, la selección de modelo y la respuesta.
-
-```text
-Formulario React
-    → GET /api/ctai: rate limit y validación del IoC/modelo
-    → Análisis por tipo: consultas paralelas a proveedores CTI
-    → OpenRouter: generación del veredicto en el idioma solicitado
-    → SSE: metadatos, advertencias y respuesta progresiva en la UI
-```
-
-| Ruta | Responsabilidad |
+| ID permitido | Uso |
 | --- | --- |
-| `src/components/` | Interfaz React y componentes Astro |
-| `src/lib/ui/` | Hooks de análisis, claves y modelo y validación de metadatos del cliente |
-| `src/lib/sse.ts` | Lector SSE compartido entre el navegador y el servidor |
-| `src/layouts/BaseLayout.astro` | Layout, metadatos y canonical |
-| `src/pages/api/ctai.ts` | Endpoint de análisis y rate limit |
-| `src/pages/api/health.ts` | Endpoint de estado |
-| `src/pages/robots.txt.ts` | Reglas de rastreo y enlace al sitemap |
-| `src/lib/server/request.ts` | Resolución de tipo, modelo y claves de la solicitud |
-| `src/lib/server/http.ts` | Respuestas JSON e IP del cliente |
-| `src/lib/server/analysis.ts` | Orquestación de fuentes y detección de ausencia de datos |
-| `src/lib/server/sse.ts` | Formato de eventos y flujo sin datos |
-| `src/lib/server/openrouter.ts` | Consulta a OpenRouter y producción de SSE |
-| `src/lib/server/prompts/analysis.ts` | Prompt del veredicto, separado del copy de interfaz |
-| `src/lib/server/errors.ts` | Errores de proveedores y mensajes para el cliente |
-| `src/lib/server/analysis/` | Consultas por IP, dominio y hash |
-| `src/lib/server/providers/` | Consultas CTI, validación y normalización de métricas por proveedor |
-| `src/lib/validation/ioc.ts` | Validación de indicadores con Zod |
-| `src/lib/ui/ctai-client.ts` | Consumo SSE, cabeceras de claves y mensajes del cliente |
-| `src/lib/catalog/models.ts` | Lista de modelos, default y validación compartida |
-| `src/lib/site.ts` | Marca y descripción predeterminadas |
-| `src/lib/links.ts` | Enlaces de encabezado, redes, recursos y licencia |
-| `src/lib/types/` | Tipos separados de análisis, claves, modelos y sitio |
-| `src/styles/global.css` | Estilos globales y configuración de tema |
+| `openrouter/auto` | Modelo por defecto |
+| `openrouter/free` | Selección de modelos gratuitos de OpenRouter |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | Modelo seleccionable |
+| `google/gemma-4-26b-a4b-it:free` | Modelo seleccionable |
+| `liquid/lfm-3-1.7b:free` | Modelo seleccionable |
 
-Los imports internos usan los alias `@/pages/*`, `@/layouts/*`, `@/components/*`, `@/assets/*`, `@/styles/*` y `@/lib/*`, con extensión real explícita e imports al archivo concreto, sin barrels ni reexportaciones de conveniencia. Los tipos se importan directamente desde `src/lib/types/`; los hooks no los reexportan. Los módulos `server/` se consumen exclusivamente desde servidor; el navegador utiliza `ui/`, catálogos y tipos compartidos. Los enlaces tienen `id`, `label` y `href`, independientes de las etiquetas visibles. Las instrucciones para agentes están en [AGENTS.md](AGENTS.md).
+Si `model` no se envía o no está permitido, el servidor utiliza `openrouter/auto`. Esta tabla refleja la lista configurada en el proyecto, no una garantía de disponibilidad del proveedor.
 
-## Stack
+El modelo queda en memoria salvo que actives «Recordar el modelo en este navegador». La aplicación guarda el ID con el prefijo `remember:` bajo `ctai:selected-model` en localStorage. Al montar el formulario descarta las selecciones automáticas antiguas sin prefijo. Desmarcar la opción elimina la copia local sin cambiar el modelo actual. Si el valor guardado no está permitido o falla la lectura, se conserva el default. Si falla la escritura, la selección sigue disponible en memoria durante la sesión del componente.
 
-| Tecnología | Función |
-| --- | --- |
-| Astro + `@astrojs/react` | Sitio, SSR, endpoints e integración con React |
-| React + TypeScript | Interfaz interactiva y tipos |
-| Tailwind CSS 4 + `@tailwindcss/vite` | Estilos |
-| Zod, importado desde `astro/zod` | Validación de IoCs |
-| `streamdown/core` | Renderizado de Markdown bajo demanda durante el streaming, sin el analizador de HTML crudo. Vite prepara este módulo al iniciar el servidor de desarrollo mediante `optimizeDeps.include`. |
-| `rate-limiter-flexible` | Límite de consultas por IP |
-| `@astrojs/sitemap` | Generación del sitemap |
-| `@astrojs/netlify` | Adaptador configurado para el build |
-| OpenRouter | Acceso a modelos de IA |
-| VirusTotal, AbuseIPDB, PolySwarm y Robtex | Inteligencia de amenazas |
+### Rate limit
 
-Las versiones exactas y los requisitos de Node.js están en `package.json`; las dependencias resueltas están en `pnpm-lock.yaml`.
+`/api/ctai` usa `RateLimiterMemory` de `rate-limiter-flexible` en `src/pages/api/ctai.ts`. El contador se consume antes de validar el IoC, por lo que las solicitudes inválidas también cuentan. El estado reside en memoria de cada proceso: se reinicia con el proceso y no se comparte entre instancias.
 
-Recursos visuales: [Tabler Icons](https://tabler.io/icons), [Heroicons](https://heroicons.com/) y [SVGl](https://svgl.app/). Herramienta de apoyo al desarrollo: [GitHub Copilot](https://github.com/copilot/).
+La IP se toma de `APIContext.clientAddress`, que el adaptador de Netlify configura con `context.ip`. Si el adaptador no entrega una IPv4 o IPv6 válida, las solicitudes sin dirección comparten el límite `unknown`. Antes de desplegar detrás de un proxy en otro runtime, comprueba que el adaptador reciba la IP real de una fuente de confianza. Si el servicio requiere un límite global entre varias instancias, el contador debe compartirse entre ellas.
 
-## Despliegue
+<a id="configuración-y-persistencia"></a>
 
-El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionado con Dokploy. El hackathon fue una oportunidad para probar esta herramienta más allá de una prueba de concepto personal.
+## Seguridad y privacidad
 
-La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
+Consulta los términos de uso en [español](https://ctai.marcvspt.tech/es/terms) o [inglés](https://ctai.marcvspt.tech/en/terms). La aplicación no instala cookies ni incorpora analítica o publicidad. Las opciones de recordar el modelo y las claves son independientes y no caducan automáticamente. Puedes borrar ambas desde los datos del sitio en el navegador.
 
-En Netlify, añade `SITE_URL=https://ctai.marcvspt.tech` al contexto de producción con acceso a **Builds** (usa **All scopes** si el plan lo requiere) sin marcar **Contains secret**. En cada contexto que compile el sitio, define el origen correspondiente. Usa HTTP o HTTPS sin subruta, credenciales, parámetros ni fragmentos. La barra final es opcional. Si falta el valor o es inválido, Astro detiene la carga de la configuración.
+Antes de publicar, sustituye los datos provisionales de `OPERATOR` en `src/lib/links.ts`. Revisa los textos de `terms` y `privacy` en ambos diccionarios. Confirma la identidad y el país del responsable, la base jurídica de cada finalidad, la ponderación del interés legítimo, la conservación de registros y las garantías de las transferencias internacionales con los proveedores reales. Comprueba si el alojamiento o el proxy añaden cookies o scripts. Revisa el consentimiento antes de activar cualquier seguimiento opcional.
 
-Configura las demás variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
+El indicador y el modelo se envían en la URL y podrían quedar en registros del servidor o del proxy. Evita enviar indicadores confidenciales. El servidor envía el indicador a las fuentes CTI y, si hay evidencia, comparte con OpenRouter el indicador, el tipo, las métricas y las advertencias. Cada servicio aplica sus propias condiciones de conservación. Revisa los informes antes de compartirlos. Consulta la política en [español](https://ctai.marcvspt.tech/es/privacy) o [inglés](https://ctai.marcvspt.tech/en/privacy).
 
-## Sitemap y robots.txt
+### Claves de API
+
+El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
+
+Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. `SITE_URL` es pública y se utiliza para generar URLs visibles en el sitio.
+
+<a id="sitemap-y-robotstxt"></a>
+
+## SEO y rastreo
 
 `@astrojs/sitemap` está configurado en `astro.config.mjs`. La opción `site` toma el origen de `SITE_URL` como base de las URLs absolutas.
 
@@ -324,27 +346,56 @@ Configura las demás variables de entorno en el destino y conserva el soporte pa
 | `/sitemap-0.xml` | Sitemap de páginas con la configuración actual |
 | `/robots.txt` | Permite el rastreo y anuncia la URL absoluta del índice |
 
-El sitemap incluye `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/privacy` y `/en/privacy`. Cada página tiene su canónica y enlaces `hreflang` para ambos idiomas y `x-default` en español. `/guia` y `/guide` redirigen a `/es/guide` con HTTP 301. `/privacidad` y `/privacy` redirigen a `/es/privacy` con el mismo código. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
+El sitemap incluye `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/privacy`, `/en/privacy`, `/es/terms` y `/en/terms`. Cada página tiene su canónica y enlaces `hreflang` para ambos idiomas y `x-default` en español. `/guia` y `/guide` redirigen a `/es/guide` con HTTP 301. `/privacidad` y `/privacy` redirigen a `/es/privacy` con el mismo código. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
 
-Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las seis rutas públicas.
+Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las ocho rutas públicas.
 
 `astro.config.mjs` lee `SITE_URL` con `getEnv` y aplica `validateEnvVariable` de `astro/env/runtime` con el mismo campo declarado en `env.schema`. Las canónicas usan `Astro.site`, robots usa el contexto y `/api/ctai` pasa `site.origin` a OpenRouter como `siteUrl` para la cabecera `HTTP-Referer`; `X-Title` usa `SITE_DATA.name`. Si falta `site`, se informa un error de configuración antes de consultar proveedores. Al cambiar el dominio, actualiza `SITE_URL`, vuelve a compilar y comprueba canónicas, robots, sitemap y referer. Consulta el [contexto de Astro](https://docs.astro.build/en/reference/api-reference/#site).
 
-## Roadmap
+La 404 y las API indican `noindex`. El proyecto no genera RSS.
 
-- [x] Añadir pruebas simuladas para normalización, errores, cancelación y streaming.
-- [x] Validar y normalizar las métricas de las fuentes externas.
-- [x] Propagar la señal de cancelación de la solicitud a las consultas CTI en curso.
-- [ ] Ampliar la documentación con ejemplos de respuesta de cada proveedor.
-- [ ] Analizar varios IoCs separados por comas, punto y coma o saltos de línea.
-- [ ] Importar lotes de indicadores desde CSV.
-- [ ] Añadir cuentas de usuario e historial de búsquedas y respuestas.
-- [ ] Incorporar caché de consultas y análisis recientes.
-- [ ] Integrar más fuentes de inteligencia de amenazas.
+## Verificación
+
+### Antes de enviar cambios
+
+```sh
+pnpm run ci
+pnpm run security
+```
+
+`pnpm run ci` ejecuta `pnpm install --frozen-lockfile` y las tres etapas de abajo. Usa claves ficticias, `SITE_URL=https://ctai.example.com` y los límites de GitHub Actions sin modificar tu `.env`. No requiere Docker. Si falla una etapa, muestra el comando que falló y se detiene. El build reemplaza la salida local. Vuelve a compilar con el dominio correcto antes de usar esos archivos para publicar.
+
+`pnpm run security` comprueba que Docker esté instalado y en ejecución. En Windows, inicia Docker Desktop en modo Linux y comprueba `docker info`. Ejecuta la auditoría de pnpm en el equipo y usa las imágenes de Bearer y TruffleHog del workflow en Docker. Continúa tras los hallazgos y devuelve un código de error si alguna revisión falla.
+
+Bearer y TruffleHog revisan una copia temporal de los archivos actuales, incluidos los nuevos que Git no ignora. Si hay cambios parcialmente preparados, se revisa la versión del disco. TruffleHog también revisa los commits desde el ancestro común con la referencia remota local de la rama, o todo el historial disponible de `HEAD` si falta esa referencia. No actualiza las referencias remotas. El rango de un pull request puede ser distinto. El análisis de secretos se ejecuta sin red y omite los valores detectados.
+
+Ambos comandos aceptan `--help` o `-h`. Otros argumentos producen un error.
+
+### Verificación por etapas
+
+Para cambios de código, configuración o contenido publicado, ejecuta desde la raíz y en este orden con los valores ficticios del ejemplo.
+
+```sh
+pnpm run test
+pnpm run build
+pnpm run test:site
+```
+
+Las suites de `tests/unit/` y `tests/integration/` usan `node:test` y `node:assert/strict`. El registro de alias bloquea `fetch` sin simular. Las pruebas de `tests/site/` leen el build e importan la configuración de Astro. Mantén el mismo `SITE_URL` en ambos pasos, en el proceso o en el `.env` local. Ninguna suite requiere `.env.test` ni consultas externas.
+
+> [!WARNING]
+> `pnpm run check` ejecuta `astro check` y puede fallar con TypeScript 7. El proyecto mantiene TypeScript 7.1+ y deja esta comprobación desactivada en CI hasta validar la compatibilidad.
+
+### Integración continua
+
+GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
+
+- [Integridad del sitio](.github/workflows/ci.yml) usa Node.js 26 y `pnpm install --frozen-lockfile`. Inyecta las variables ficticias en el proceso y sigue la secuencia local con `NODE_ENV=production` durante el build. La última etapa verifica los dos XML del sitemap, los metadatos de las ocho páginas, las imágenes de marca y las redirecciones configuradas.
+- [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ### Verificaciones pendientes
 
-- [ ] Confirmar que el sitemap generado incluye únicamente las seis páginas públicas en español e inglés.
+- [ ] Confirmar que el sitemap generado incluye únicamente las ocho páginas públicas en español e inglés.
 - [ ] Revisar la interfaz en ambos idiomas en móvil, tableta y escritorio.
 - [ ] Auditar el rendimiento, la accesibilidad y el SEO con Lighthouse.
 - [ ] Validar con un lector de pantalla la navegación, el formulario y los avisos de progreso, error y resultado.
@@ -352,7 +403,31 @@ Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `d
 - [ ] Mover `@types/react` y `@types/react-dom` a `devDependencies` cuando el propietario pueda sincronizar `pnpm-lock.yaml`.
 - [ ] Validar `astro check` con TypeScript 7.1+ en los archivos `.astro`, `.ts` y `.tsx` antes de activar el paso en CI.
 - [ ] Tras el despliegue, comprobar que las tarjetas sociales muestran el título, la descripción y la imagen en el idioma de cada página.
-- [ ] Revisar la indexación de las seis páginas en Google Search Console.
+- [ ] Revisar la indexación de las ocho páginas en Google Search Console.
+
+## Despliegue
+
+El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionado con Dokploy. El hackathon fue una oportunidad para probar esta herramienta más allá de una prueba de concepto personal.
+
+La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
+
+[netlify.toml](netlify.toml) fija Node.js 26 para el build de Netlify. El comando de compilación es `pnpm run build`. En Netlify, añade `SITE_URL=https://ctai.marcvspt.tech` al contexto de producción con acceso a **Builds** (usa **All scopes** si el plan lo requiere) sin marcar **Contains secret**. En cada contexto que compile el sitio, define el origen correspondiente. Usa HTTP o HTTPS sin subruta, credenciales, parámetros ni fragmentos. La barra final es opcional. Si falta el valor o es inválido, Astro detiene la carga de la configuración.
+
+Configura las demás variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
+
+## Solución de problemas
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| Astro rechaza `SITE_URL` | Comprueba primero el entorno del proceso y después el origen en `.env`. Elimina rutas, parámetros y fragmentos |
+| Faltan los XML o falla una canónica | Repite el build con el origen de la prueba y vuelve a ejecutar `pnpm run test:site` |
+| La API devuelve 429 | Espera los segundos de `Retry-After`. Las solicitudes inválidas también cuentan |
+| Hay evidencia pero falta el veredicto | Revisa el evento `error` y su `errorType` en [Errores HTTP](#errores-http). Comprueba el modelo y la configuración del proveedor sin registrar claves |
+| El stream termina con `hasEvidence: false` en `meta` | Las fuentes no aportaron datos. El servidor omite la generación de IA |
+
+## Colaboración
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para preparar y verificar cambios y [AGENTS.md](AGENTS.md) para trabajar con agentes.
 
 ## Licencia
 

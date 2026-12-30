@@ -7,15 +7,14 @@ import ApiKeysSettingsButton from '@/components/ApiKeysSettingsButton.tsx';
 import IoCInputField from '@/components/IoCInputField.tsx';
 import IocTypeChips from '@/components/IocTypeChips.tsx';
 import ModelSelector from '@/components/ModelSelector.tsx';
+import type { ModelSettings } from '@/lib/types/model.ts';
 
-type IoCSearchFormProps = {
+type IoCSearchFormProps = ModelSettings & {
     loading: boolean;
     onSubmit: (ioc: string) => void;
     onCancel: () => void;
     hasCustomKeys: boolean;
     onOpenSettings: (trigger: HTMLButtonElement) => void;
-    selectedModel: string;
-    onModelChange: (model: string) => void;
 };
 
 function describeFormat(value: string, domain: string) {
@@ -26,7 +25,7 @@ function describeFormat(value: string, domain: string) {
     }
 }
 
-export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCustomKeys, onOpenSettings, selectedModel, onModelChange }: IoCSearchFormProps) {
+export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCustomKeys, onOpenSettings, ...modelSettings }: IoCSearchFormProps) {
     const { locale, texts } = useLocaleDict();
     const { search, common } = texts;
     const { PAGES } = getLinks(locale);
@@ -74,11 +73,12 @@ export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCus
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <IocTypeChips onSelect={fill} />
-                    <ModelSelector loading={loading} selectedModel={selectedModel} onModelChange={onModelChange} models={getModels(texts)} />
+                    <ModelSelector loading={loading} {...modelSettings} models={getModels(texts)} />
                 </div>
             </fieldset>
             <p id="ioc-notice" className="mt-4 border-t border-line pt-4 text-sm leading-6 text-slate-300">
                 {search.notice} <a className="text-secondary underline underline-offset-4" href={PAGES.privacy.href}>{common.privacy}</a>
+                {' · '}<a className="text-secondary underline underline-offset-4" href={PAGES.terms.href}>{common.terms}</a>
             </p>
         </form>
     );
