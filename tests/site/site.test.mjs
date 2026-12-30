@@ -3,6 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import config from '../../astro.config.mjs';
 
+test('El origen del sitio coincide con SITE_URL del proceso', () => {
+    assert.equal(config.site, new URL(process.env.SITE_URL).origin);
+});
+
 async function locations(file) {
     const xml = await readFile(new URL(`../../dist/${file}`, import.meta.url), 'utf8');
     return Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1].trim()).sort();

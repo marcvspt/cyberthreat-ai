@@ -1,5 +1,8 @@
 // @ts-check
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
 import { defineConfig, envField } from 'astro/config';
+import { getEnv, validateEnvVariable } from 'astro/env/runtime';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -8,6 +11,22 @@ import react from '@astrojs/react';
 import netlify from '@astrojs/netlify';
 
 import sitemap from '@astrojs/sitemap';
+
+const siteUrlField = envField.string({ context: 'server', access: 'public', optional: false, url: true });
+
+// Astro necesita site antes de que esté disponible astro:env/server.
+const localEnv = new URL('./.env', import.meta.url);
+if (getEnv('SITE_URL') === undefined && existsSync(localEnv)) {
+  loadEnvFile(localEnv);
+}
+const siteUrl = getEnv('SITE_URL')?.trim();
+if (!siteUrl || !validateEnvVariable(siteUrl, siteUrlField).ok) {
+  throw new Error('Define SITE_URL en el entorno del proceso con una URL válida.');
+}
+const site = new URL(siteUrl).origin;
+if (!/^https?:\/\//.test(siteUrl) || site !== siteUrl.replace(/\/$/, '')) {
+  throw new Error('SITE_URL debe ser un origen HTTP o HTTPS sin rutas, credenciales, parámetros ni fragmentos.');
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -38,10 +57,11 @@ export default defineConfig({
 
   adapter: netlify(),
 
-  site: 'https://ctai.marcvspt.tech',
+  site,
 
   env: {
     schema: {
+      SITE_URL: siteUrlField,
       NODE_ENV: envField.enum({
         context: 'server',
         access: 'secret',

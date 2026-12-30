@@ -31,7 +31,7 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 - **Fuentes y streaming:** comprueba el flujo de eventos, errores antes y durante SSE, advertencias parciales y ausencia de datos. Usa siempre respuestas simuladas y documenta qué casos se verificaron.
 - **Claves y modelos:** revisa la prioridad de las claves de usuario, el fallback del servidor y la selección persistida del modelo, sin incluir credenciales en la evidencia.
 - **Interfaz:** revisa formulario, configuración y estados de carga, error y respuesta en móvil y escritorio.
-- **SEO y dominio:** tras el build, revisa sitemap, robots y canónicas. El dominio se define solo en `site` de `astro.config.mjs`; el endpoint usa `site.origin` para el referer de OpenRouter y la marca compartida para `X-Title`. Comprueba estos consumidores al cambiarlo.
+- **SEO y dominio:** tras el build, revisa sitemap, robots y canónicas. Define `SITE_URL` en `.env` o en el entorno del proceso antes de iniciar Astro y conserva el mismo valor para el build y `pnpm run test:site`. `astro.config.mjs` lo valida y configura `site`; el endpoint usa `site.origin` para el referer de OpenRouter y la marca compartida para `X-Title`. Comprueba estos consumidores al cambiarlo.
 
 Coloca la lógica aislada en `tests/unit/` y las interacciones entre capas en `tests/integration/`. Comparte datos ficticios en `tests/fixtures/` y utilidades en `tests/helpers/`. Las pruebas de `tests/site/` leen un build reciente. Todas las pruebas deben funcionar sin red, proveedores reales ni credenciales reales. Para cambios únicamente de documentación, verifica rutas y contratos por inspección, sin realizar análisis reales.
 
