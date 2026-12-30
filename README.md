@@ -51,8 +51,8 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
 ### Requisitos
 
-- Node.js **24 o superior**, según `engines.node` en `package.json`.
-- pnpm 12.30.1, fijado en `packageManager` de `package.json` para desarrollo y CI.
+- Node.js **26 o superior**, según `engines.node` en `package.json`.
+- pnpm en la versión fijada en `packageManager` de `package.json` para desarrollo y CI.
 - Claves de los proveedores que quieras utilizar. Robtex no requiere clave en el flujo actual.
 
 ### Instalación y configuración
@@ -65,9 +65,11 @@ Los proveedores pueden devolver resultados distintos o carecer de datos para est
 
 2. Copia [.env.example](.env.example) como `.env` en la raíz y sustituye los marcadores de las cuatro claves para usar los servicios. Para las pruebas y el build local puedes conservar los valores ficticios. La cuota de ejemplo permite cinco solicitudes por IP en 60 segundos.
 
-   Las siete variables son obligatorias en `env.schema` de `astro.config.mjs` y están disponibles desde `astro:env/server`. Las claves enviadas por el usuario tienen prioridad sobre las del servidor, pero el esquema sigue exigiendo las claves del servidor.
+   El esquema de Astro exige siete variables privadas de servidor y un origen público (`SITE_URL`). Las claves enviadas por el usuario tienen prioridad sobre las del servidor, pero el esquema sigue exigiendo las claves del servidor.
 
-3. Inicia el servidor:
+3. Para desarrollo, conserva `SITE_URL=http://localhost:4321` y `NODE_ENV=development` en `.env`. Si el proceso no define `SITE_URL`, la configuración usa `loadEnvFile` de Node.js para cargar `.env` antes de validar el origen. Las variables ya definidas en el proceso tienen prioridad.
+
+4. Inicia el servidor:
 
    ```sh
    pnpm run dev
@@ -115,7 +117,7 @@ Por ahora, `NODE_ENV` no activa funciones de la aplicación. Cada futura funció
 
 El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
 
-Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. El esquema solo define variables secretas de servidor, sin parámetros públicos ni variables adicionales para operaciones locales.
+Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. `SITE_URL` es pública y se utiliza para generar URLs visibles en el sitio.
 
 ### Modelos
 
@@ -308,11 +310,13 @@ El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionad
 
 La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
 
-Configura las variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
+En Netlify, añade `SITE_URL=https://ctai.marcvspt.tech` al contexto de producción con acceso a **Builds** (usa **All scopes** si el plan lo requiere) sin marcar **Contains secret**. En cada contexto que compile el sitio, define el origen correspondiente. Usa HTTP o HTTPS sin subruta, credenciales, parámetros ni fragmentos. La barra final es opcional. Si falta el valor o es inválido, Astro detiene la carga de la configuración.
+
+Configura las demás variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
 
 ## Sitemap y robots.txt
 
-`@astrojs/sitemap` está configurado en `astro.config.mjs`. La opción `site` define `https://ctai.marcvspt.tech` como base de las URLs absolutas.
+`@astrojs/sitemap` está configurado en `astro.config.mjs`. La opción `site` toma el origen de `SITE_URL` como base de las URLs absolutas.
 
 | Ruta pública | Contenido |
 | --- | --- |
@@ -324,7 +328,7 @@ El sitemap incluye `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/privacy` y `/en/
 
 Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las seis rutas públicas.
 
-El dominio se define únicamente en `site` de `astro.config.mjs`. Las canónicas usan `Astro.site`, robots usa el contexto y `/api/ctai` pasa `site.origin` a OpenRouter como `siteUrl` para la cabecera `HTTP-Referer`; `X-Title` usa `SITE_DATA.name`. Si falta `site`, se informa un error de configuración antes de consultar proveedores. Al cambiar el dominio, modifica esa propiedad y comprueba canónicas, robots, sitemap y referer. Consulta el [contexto de Astro](https://docs.astro.build/en/reference/api-reference/#site).
+`astro.config.mjs` lee `SITE_URL` con `getEnv` y aplica `validateEnvVariable` de `astro/env/runtime` con el mismo campo declarado en `env.schema`. Las canónicas usan `Astro.site`, robots usa el contexto y `/api/ctai` pasa `site.origin` a OpenRouter como `siteUrl` para la cabecera `HTTP-Referer`; `X-Title` usa `SITE_DATA.name`. Si falta `site`, se informa un error de configuración antes de consultar proveedores. Al cambiar el dominio, actualiza `SITE_URL`, vuelve a compilar y comprueba canónicas, robots, sitemap y referer. Consulta el [contexto de Astro](https://docs.astro.build/en/reference/api-reference/#site).
 
 ## Roadmap
 
