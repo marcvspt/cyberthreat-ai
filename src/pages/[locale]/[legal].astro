@@ -1,0 +1,44 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getLocaleDict, resolveLocale, LOCALES } from '@/lib/i18n/locale.ts';
+import { getLinks, OPERATOR } from '@/lib/links.ts';
+
+export const prerender = true;
+export function getStaticPaths() {
+    return LOCALES.flatMap(locale =>
+        ['privacy', 'terms'].map(legal => ({ params: { locale, legal } }))
+    );
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const texts = getLocaleDict(locale);
+const { PAGES, authorities, SOCIAL_DATA } = getLinks(locale);
+const page = Astro.params.legal === 'terms' ? 'terms' : 'privacy';
+const related = page === 'terms' ? PAGES.privacy : PAGES.terms;
+const { description, sections, contact } = texts[page];
+const title = PAGES[page].label;
+const email = SOCIAL_DATA.find(link => link.id === 'email')!;
+---
+<BaseLayout page={page} title={title} description={description}>
+    <main id="main" tabindex="-1" class="shell py-12">
+        <h1 class="text-4xl font-bold">{title}</h1>
+        <p class="mt-4 max-w-[72ch] text-lg text-slate-300">{description}</p>
+        <p class="mt-4 text-slate-300">
+            {contact} <strong>{OPERATOR.name}</strong> ·
+            <a class="text-secondary underline underline-offset-4" href={email.href}>{OPERATOR.email}</a>
+        </p>
+        {sections.map(([question, answer]) => (
+            <section class="mt-6 max-w-[72ch]">
+                <h2 class="text-lg font-semibold">{question}</h2>
+                <p class="mt-2 leading-7 text-slate-300">{answer}</p>
+            </section>
+        ))}
+        {page === 'privacy' && (
+            <a class="mt-2 inline-block text-secondary underline underline-offset-4" href={authorities.href}>{authorities.label}</a>
+        )}
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a class="action" href={PAGES.home.href}>{texts.common.back}</a>
+            <a class="text-secondary underline underline-offset-4" href={related.href}>{related.label}</a>
+        </div>
+    </main>
+</BaseLayout>

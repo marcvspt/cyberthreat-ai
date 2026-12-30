@@ -1,17 +1,31 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const args = process.argv.slice(2);
+const usage = 'Uso: pnpm run assets:brand\nRegenera los favicons, el icono de iOS y las imágenes sociales en public/.';
+if (args.length === 1 && ['-h', '--help'].includes(args[0])) {
+    console.log(usage);
+    process.exit(0);
+}
+if (args.length) {
+    console.error('Argumentos no admitidos.\n' + usage);
+    process.exit(1);
+}
+
+const projectPath = path => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 // Usa el mismo motor de rasterización que Astro, sin instalar otra copia.
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve('astro/package.json'))('sharp');
-const icon = await readFile('src/assets/icon.svg', 'utf8');
-const signal = await readFile('src/assets/signal.svg', 'utf8');
+const icon = await readFile(projectPath('src/assets/icon.svg'), 'utf8');
+const signal = await readFile(projectPath('src/assets/signal.svg'), 'utf8');
 const group = (svg, transform) => `<g fill="none" transform="${transform}">${svg.replace(/^<svg[^>]*>/, '').replace('</svg>', '')}</g>`;
 const canvas = (width, height, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
     <rect width="100%" height="100%" fill="#0d1017"/>${body}</svg>`);
 
-await writeFile('public/favicon.svg', icon);
-await sharp(canvas(180, 180, group(icon, 'translate(18 18) scale(3)'))).png().toFile('public/apple-touch-icon.png');
+await writeFile(projectPath('public/favicon.svg'), icon);
+await sharp(canvas(180, 180, group(icon, 'translate(18 18) scale(3)'))).png().toFile(projectPath('public/apple-touch-icon.png'));
 
 const sizes = [16, 32, 48];
 const header = Buffer.alloc(6 + sizes.length * 16);
@@ -30,7 +44,7 @@ for (const [index, size] of sizes.entries()) {
     chunks.push(png);
     offset += png.length;
 }
-await writeFile('public/favicon.ico', Buffer.concat(chunks));
+await writeFile(projectPath('public/favicon.ico'), Buffer.concat(chunks));
 
 const social = (firstLine, secondLine, action) => canvas(1200, 630, `
     ${group(icon, 'translate(70 74) scale(1.25)')}
@@ -46,5 +60,5 @@ const social = (firstLine, secondLine, action) => canvas(1200, 630, `
         <rect x="794" y="440" width="318" height="80" rx="14" fill="#c3a6fd"/>
         <text x="953" y="492" font-size="32" fill="#0d1017" text-anchor="middle">${action}</text>
     </g>`);
-await sharp(social('Analizador de', 'IP, dominios y hashes', 'Iniciar análisis')).png().toFile('public/social.png');
-await sharp(social('IP address, domain', 'and hash analyzer', 'Start analysis')).png().toFile('public/social-en.png');
+await sharp(social('Analizador de', 'IP, dominios y hashes', 'Iniciar análisis')).png().toFile(projectPath('public/social.png'));
+await sharp(social('IP address, domain', 'and hash analyzer', 'Start analysis')).png().toFile(projectPath('public/social-en.png'));

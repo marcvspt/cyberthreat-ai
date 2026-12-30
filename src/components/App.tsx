@@ -15,7 +15,7 @@ export default function App({ locale }: { locale: LocaleCode }) {
 function Analyzer() {
     const { texts } = useLocaleDict();
     const { keys, remember, notice, saveKeys, hasCustomKeys } = useApiKeys();
-    const { startedAt, data, error, loading, status, meta, selectedModel, setSelectedModel, handleSubmit, cancelAnalysis } = useAnalyzeIoC(keys);
+    const { startedAt, data, error, loading, status, meta, modelSettings, handleSubmit, cancelAnalysis } = useAnalyzeIoC(keys);
     const [modalOpen, setModalOpen] = useState(false);
     const settingsTrigger = useRef<HTMLButtonElement | null>(null);
 
@@ -32,8 +32,7 @@ function Analyzer() {
                 onCancel={cancelAnalysis}
                 hasCustomKeys={hasCustomKeys}
                 onOpenSettings={openSettings}
-                selectedModel={selectedModel}
-                onModelChange={setSelectedModel}
+                {...modelSettings}
             />
             <p role="status" className="mt-3 text-sm text-secondary empty:mt-0">{notice}</p>
             <p role="status" className="sr-only">{status === 'idle' ? '' : texts.status.messages[status]}</p>

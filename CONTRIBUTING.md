@@ -4,15 +4,17 @@ Gracias por contribuir a CyberThreat AI, la aplicación para analizar indicadore
 
 ## Preparar una contribución
 
-1. Consulta [README.md](README.md) para configurar el proyecto, [package.json](package.json) para los requisitos de Node.js y scripts disponibles y [AGENTS.md](AGENTS.md) para conocer sus convenciones técnicas.
+1. Consulta la [organización del proyecto](README.md#organización-del-proyecto) y revisa las rutas, contratos y pruebas que afectará tu cambio.
 2. Si colaboras desde un fork, crea una rama para tu cambio y mantén cada contribución enfocada en un objetivo.
 3. Implementa el cambio siguiendo la estructura, los componentes y los estilos existentes.
-4. Para cambios de código, configuración o contenido publicado, ejecuta desde la raíz `pnpm run test`, `pnpm run build` y `pnpm run test:site`, en ese orden. Si modificas la interfaz o el contenido, revisa también el resultado con `pnpm run preview` en móvil y escritorio, incluyendo navegación por teclado. Los cambios únicamente de documentación no requieren una compilación.
-5. Abre un pull request que explique qué cambia, por qué y cómo lo verificaste. Incluye capturas si modificas la interfaz y enlaza el issue relacionado cuando exista.
 
-Usa la versión de pnpm indicada en `packageManager` y conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml` coherentes con las dependencias. No edites salidas generadas en `dist/`, `.astro/`, `.netlify/` ni dependencias en `node_modules/`. No incluyas archivos `.env`, credenciales ni datos personales en commits, capturas o registros.
+## Entorno y dependencias
 
-Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los comandos del proyecto. El agente prepara los cambios e indica los comandos necesarios según [AGENTS.md](AGENTS.md). Indica siempre qué comprobaste y qué quedó pendiente. La comprobación de tipos se ejecuta por separado con `pnpm run check`. Consulta en el [README](README.md#comandos) el estado de compatibilidad con TypeScript 7.
+Sigue [Desarrollo local](README.md#desarrollo-local) para instalar y arrancar el proyecto. Comprueba `engines.node` y `packageManager` en [package.json](package.json). Para verificar cambios locales utiliza las claves ficticias de [.env.example](.env.example).
+
+Conserva `pnpm-lock.yaml` y `pnpm-workspace.yaml` coherentes con las dependencias. No edites salidas generadas en `dist/`, `.astro/`, `.netlify/` ni dependencias en `node_modules/`. No incluyas archivos `.env`, credenciales ni datos personales en commits, capturas o registros.
+
+Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los comandos del proyecto. El agente prepara los cambios e indica los comandos necesarios según [AGENTS.md](AGENTS.md).
 
 ## Convenciones del proyecto
 
@@ -27,15 +29,27 @@ Cuando trabajes con un agente, el propietario ejecuta las instalaciones y los co
 
 ## Qué comprobar según el cambio
 
-- **Validación y API:** revisa los tipos de IoC afectados, entradas inválidas, errores JSON y respuestas 429. `/api/health` confirma que la ruta responde, sin verificar proveedores.
-- **Fuentes y streaming:** comprueba el flujo de eventos, errores antes y durante SSE, advertencias parciales y ausencia de datos. Usa siempre respuestas simuladas y documenta qué casos se verificaron.
-- **Claves y modelos:** revisa la prioridad de las claves de usuario, el fallback del servidor y la selección persistida del modelo, sin incluir credenciales en la evidencia.
-- **Interfaz:** revisa formulario, configuración y estados de carga, error y respuesta en móvil y escritorio.
-- **SEO y dominio:** tras el build, revisa sitemap, robots y canónicas. Define `SITE_URL` en `.env` o en el entorno del proceso antes de iniciar Astro y conserva el mismo valor para el build y `pnpm run test:site`. `astro.config.mjs` lo valida y configura `site`; el endpoint usa `site.origin` para el referer de OpenRouter y la marca compartida para `X-Title`. Comprueba estos consumidores al cambiarlo.
+Para código, configuración o contenido publicado sigue la [secuencia de verificación](README.md#verificación). Conserva el mismo `SITE_URL` al compilar y comprobar el sitio. Ejecuta `pnpm run check` por separado para cambios de análisis o contratos. Si solo editas documentación, basta con revisar las referencias y ejecutar `git diff --check`.
+
+| Cambio | Comprobación | Evidencia esperada |
+| --- | --- | --- |
+| Validación y API | Prueba formatos válidos e inválidos, idioma, límite por IP y estado local | JSON de 400 y 429 con cabeceras de espera en el 429. `/api/health` devuelve 200 sin consultar proveedores |
+| Contratos CTI y mapeo | Simula respuestas de los proveedores afectados, incluidos ceros, campos inválidos y errores | Métricas normalizadas y advertencias por fuente. Casos de evidencia parcial, ausencia de datos y error crítico |
+| OpenRouter y SSE | Simula éxito, fallo previo al stream, desconexión, error de generación y cancelación | Secuencia de eventos esperada y evidencia conservada sin presentar texto parcial como completo |
+| Claves y modelos | Usa valores ficticios para probar cabeceras, preferencias y selección al recargar | Prioridad de claves propias, persistencia opcional y retorno al modelo predeterminado ante un ID inválido |
+| Interfaz y accesibilidad | Revisa formulario, configuración, carga, error y resultado en ES y EN, móvil y escritorio. Usa teclado y comprueba el foco y los avisos | Capturas sin datos sensibles, idiomas y tamaños revisados y resultado de navegación por teclado |
+| Marca | Si cambian los originales, sigue [Recursos de marca](README.md#recursos-de-marca) antes del build | Diff de los cinco recursos revisado y dimensiones, SVG e ICO comprobados por `pnpm run test:site` |
+| SEO, rutas y dominio | Revisa los XML, robots, redirecciones, canónicas, `hreflang` y tarjetas. Simula OpenRouter para verificar `HTTP-Referer` y `X-Title` | Seis URL públicas con el origen previsto, enlaces localizados y cabeceras coherentes con el dominio y la marca |
+
+Para revisar cambios visuales usa `pnpm run preview` si el adaptador admite la previsualización o `pnpm run dev` durante el desarrollo.
 
 Coloca la lógica aislada en `tests/unit/` y las interacciones entre capas en `tests/integration/`. Comparte datos ficticios en `tests/fixtures/` y utilidades en `tests/helpers/`. Las pruebas de `tests/site/` leen un build reciente. Todas las pruebas deben funcionar sin red, proveedores reales ni credenciales reales. Para cambios únicamente de documentación, verifica rutas y contratos por inspección, sin realizar análisis reales.
 
+## Documentación
+
 Actualiza [README.md](README.md) y [.env.example](.env.example) cuando cambie el esquema de entorno. Actualiza el README si cambian comandos, configuración, endpoints o comportamiento público, y [AGENTS.md](AGENTS.md) si cambian arquitectura, contratos, variables o convenciones.
+
+Sincroniza los ejemplos HTTP y SSE con sus contratos. Si cambia el recorrido de análisis, actualiza la guía en ambos idiomas. Si cambia el tratamiento de datos, revisa también privacidad. Mantén los textos en `src/lib/i18n/es.ts` y `src/lib/i18n/en.ts`. Al mover una sección, conserva su ancla anterior y revisa los enlaces entrantes.
 
 ## Mensajes de commit
 
@@ -70,10 +84,16 @@ Fix(streaming): corrige el cierre del análisis
 Docs(readme): actualiza los requisitos de Node
 ```
 
-- Escribe descripciones concretas, como «corrige la validación del correo», en lugar de «varios cambios».
+- Escribe descripciones concretas, como «corrige la validación de IPv6», en lugar de «varios cambios».
 - Usa verbos como «agrega», «corrige», «actualiza» o «elimina» y evita el punto final en el título.
 - Usa `Style:` para formato del código y `UI:` para cambios visuales. Si corriges un defecto visual, usa `Fix:`.
 - Separa cambios independientes en commits distintos. Si un cambio necesita varios archivos, pueden formar parte del mismo commit.
 - Para explicar una decisión o un cambio incompatible, añade detalles en el cuerpo del commit después de una línea en blanco.
 
 Estos prefijos son la convención del proyecto. Mantén `Fix:` y `Feature:` en lugar de alternarlos con `fix:` y `feat:`.
+
+## Entrega
+
+- Revisa `git status`, los cambios preparados y sin preparar y los archivos nuevos. Ejecuta `git diff --check`.
+- Indica qué comprobaste, los resultados y cualquier verificación pendiente.
+- Abre un pull request que explique qué cambia, por qué y cómo lo verificaste. Incluye capturas si modificas la interfaz y enlaza el issue relacionado cuando exista.

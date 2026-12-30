@@ -8,7 +8,8 @@ import { buildHttpErrorMessage, buildRequestHeaders, buildUiErrorMessage, parseA
 
 export function useAnalyzeIoC(keys: ApiKeys) {
     const { locale, texts } = useLocaleDict();
-    const { selectedModel, setSelectedModel } = usePersistentModel();
+    const modelSettings = usePersistentModel();
+    const { selectedModel } = modelSettings;
     const [data, setData] = useState('');
     const [error, setError] = useState('');
     const [status, setStatus] = useState<StreamStatus>('idle');
@@ -119,5 +120,5 @@ export function useAnalyzeIoC(keys: ApiKeys) {
         }
     }, [keys, selectedModel, locale, texts]);
 
-    return { startedAt, data, error, loading, status, meta, selectedModel, setSelectedModel, handleSubmit, cancelAnalysis };
+    return { startedAt, data, error, loading, status, meta, modelSettings, handleSubmit, cancelAnalysis };
 }

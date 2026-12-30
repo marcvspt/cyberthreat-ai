@@ -18,8 +18,8 @@ test('El índice apunta al sitemap del dominio configurado', async () => {
     ]);
 });
 
-test('El sitemap incluye únicamente las seis páginas localizadas', async () => {
-    const expected = ['/es', '/es/guide', '/es/privacy', '/en', '/en/guide', '/en/privacy'].map(path => new URL(path, config.site).href);
+test('El sitemap incluye únicamente las ocho páginas localizadas', async () => {
+    const expected = ['/es', '/es/guide', '/es/privacy', '/es/terms', '/en', '/en/guide', '/en/privacy', '/en/terms'].map(path => new URL(path, config.site).href);
     assert.deepEqual(await locations('sitemap-0.xml'), expected.sort());
 });
 
@@ -28,12 +28,15 @@ function attributes(tag) {
     return Object.fromEntries(Array.from(pairs, ([, key, double, single, bare]) => [key, double ?? single ?? bare]));
 }
 
-test('Las seis páginas declaran su idioma, canónica, traducciones y tarjeta social', async () => {
+test('Las ocho páginas declaran su idioma, canónica, traducciones y tarjeta social', async () => {
     for (const locale of ['es', 'en']) {
         const image = new URL(locale === 'en' ? '/social-en.png' : '/social.png', config.site).href;
-        for (const suffix of ['', '/guide', '/privacy']) {
+        for (const suffix of ['', '/guide', '/privacy', '/terms']) {
             const path = `/${locale}${suffix}`;
             const html = await readFile(new URL(`../../dist${path}/index.html`, import.meta.url), 'utf8');
+            for (const legal of ['privacy', 'terms']) {
+                assert.ok(html.includes(`href="/${locale}/${legal}"`), `${path} → ${legal}`);
+            }
             const head = html.split('</head>', 1)[0];
             const links = (head.match(/<link\b[^>]*>/g) ?? []).map(attributes);
             const meta = (head.match(/<meta\b[^>]*>/g) ?? []).map(attributes);
