@@ -1,6 +1,6 @@
 {
   "name": "cyberthreat-ai",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "description": "Analiza indicadores de compromiso (IoC) con múltiples fuentes de inteligencia de amenazas y obtiene un veredicto razonado en español o inglés mediante modelos de IA a través de OpenRouter.",
   "license": "GPL-3.0-only",
   "type": "module",
