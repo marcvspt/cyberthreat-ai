@@ -48,6 +48,7 @@ const { page, currentPath } = Astro.props;
                 {LOCALES.map(code => (
                     <a lang={code} hreflang={code} aria-label={code === 'es' ? 'Español' : 'English'}
                         aria-current={locale === code ? 'true' : undefined}
+                        data-sections={page === 'legal' ? getLinks(code).LEGAL_LINKS.map(link => link.id).join(' ') : undefined}
                         href={getLinks(code).PAGES[page].href}
                         class="grid size-11 place-items-center rounded-lg hover:bg-white/10 aria-current:bg-primary/15 aria-current:text-primary">
                         {code.toUpperCase()}
@@ -69,6 +70,16 @@ const { page, currentPath } = Astro.props;
     const toggle = document.querySelector<HTMLButtonElement>('#nav-toggle')!;
     const panel = document.querySelector<HTMLElement>('#nav-panel')!;
     const support = panel.querySelector<HTMLElement>('[popover]');
+
+    function syncSection() {
+        for (const link of panel.querySelectorAll<HTMLAnchorElement>('a[data-sections]')) {
+            const fragment = location.hash.slice(1);
+            link.hash = link.dataset.sections?.split(' ').includes(fragment) ? fragment : '';
+        }
+    }
+    syncSection();
+    window.addEventListener('hashchange', syncSection);
+    window.addEventListener('pageshow', syncSection);
 
     function closeMenu() {
         if (toggle.ariaExpanded !== 'true') return;

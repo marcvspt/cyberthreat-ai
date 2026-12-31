@@ -1,5 +1,6 @@
 ---
 import { getLocaleDict, resolveLocale } from '@/lib/i18n/locale.ts';
+import LegalLinks from '@/components/LegalLinks.astro';
 import { SITE_DATA } from '@/lib/site.ts';
 import { getLinks, LICENSE_LINK } from '@/lib/links.ts';
 
@@ -18,7 +19,7 @@ interface Props {
 const { currentPath } = Astro.props;
 const currentYear = new Date().getFullYear();
 const groups = [
-    { title: texts.footer.navigation, links: [PAGES.home, PAGES.guide, PAGES.privacy, PAGES.terms] },
+    { title: texts.footer.navigation, links: [PAGES.home, PAGES.guide] },
     { title: texts.common.project, links: [HEADER_LINKS.repository, HEADER_LINKS.aboutMe] },
 ];
 ---
@@ -58,7 +59,8 @@ const groups = [
                 ))}
             </nav>
         </div>
-        <p class="mt-6 border-t border-line pt-6 text-center text-sm text-slate-400">
+        <div class="mt-6 flex justify-center border-t border-line pt-3"><LegalLinks locale={locale} /></div>
+        <p class="mt-3 text-center text-sm text-slate-400">
             © {currentYear}. {texts.footer.licenseNotice} <a class="text-secondary underline underline-offset-4" href={LICENSE_LINK.href}>{LICENSE_LINK.label}</a>.
         </p>
     </div>

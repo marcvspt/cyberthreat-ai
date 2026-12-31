@@ -1,6 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { detectIocType, detectHashType } from '@/lib/validation/ioc.ts';
-import { getLinks } from '@/lib/links.ts';
 import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { getModels } from '@/lib/catalog/models.ts';
 import ApiKeysSettingsButton from '@/components/ApiKeysSettingsButton.tsx';
@@ -26,9 +25,8 @@ function describeFormat(value: string, domain: string) {
 }
 
 export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCustomKeys, onOpenSettings, ...modelSettings }: IoCSearchFormProps) {
-    const { locale, texts } = useLocaleDict();
-    const { search, common } = texts;
-    const { PAGES } = getLinks(locale);
+    const { texts } = useLocaleDict();
+    const { search } = texts;
     const input = useRef<HTMLInputElement>(null);
     const [ready, setReady] = useState(false);
     useEffect(() => setReady(true), []);
@@ -76,10 +74,6 @@ export default memo(function IoCSearchForm({ loading, onSubmit, onCancel, hasCus
                     <ModelSelector loading={loading} {...modelSettings} models={getModels(texts)} />
                 </div>
             </fieldset>
-            <p id="ioc-notice" className="mt-4 border-t border-line pt-4 text-sm leading-6 text-slate-300">
-                {search.notice} <a className="text-secondary underline underline-offset-4" href={PAGES.privacy.href}>{common.privacy}</a>
-                {' · '}<a className="text-secondary underline underline-offset-4" href={PAGES.terms.href}>{common.terms}</a>
-            </p>
         </form>
     );
 });

@@ -75,7 +75,7 @@ Recursos visuales: [Tabler Icons](https://tabler.io/icons), [Heroicons](https://
 
 ### Flujo y módulos
 
-Astro prerenderiza las ocho páginas localizadas y atiende las solicitudes de la API en el servidor. Las páginas de guía, privacidad y términos se sirven sin hidratar React. La portada hidrata `App.tsx` con `client:load`. React gestiona el formulario, las claves, la selección de modelo y la respuesta progresiva mediante Server-Sent Events (SSE).
+Astro prerenderiza las seis páginas localizadas y atiende las solicitudes de la API en el servidor. Las páginas de guía e información legal se sirven sin hidratar React. La portada hidrata `App.tsx` con `client:load`. React gestiona el formulario, las claves, la selección de modelo y la respuesta progresiva mediante Server-Sent Events (SSE).
 
 ```text
 Formulario React
@@ -142,6 +142,8 @@ Si el proceso no define `NODE_ENV`, Astro establece `development` en desarrollo 
 
 Desde la raíz, con Node.js y pnpm. Instala las dependencias antes de ejecutar los comandos de Astro y las pruebas individuales.
 
+Los scripts personalizados cargan las variables con `node --env-file=<archivo>`. Las variables del proceso tienen prioridad. `test`, `assets:brand`, `ci` y `security` cargan `.env.example`. La etapa `test:site` carga `.env` y requiere que el archivo exista incluso si ya definiste `SITE_URL`. Antes de ejecutar `pnpm run ci` o `pnpm run test:site` por primera vez, copia `.env.example` a `.env` si aún no existe. GitHub Actions hace esa copia después del build.
+
 | Invocación | Finalidad | Requisitos y efectos |
 | --- | --- | --- |
 | `pnpm install` | Preparar el entorno local | Instala dependencias y puede actualizar el lockfile |
@@ -152,7 +154,7 @@ Desde la raíz, con Node.js y pnpm. Instala las dependencias antes de ejecutar l
 | `pnpm run check` | Diagnóstico de tipos | Carga la configuración de Astro. Consulta la [limitación de compatibilidad](#verificación) |
 | `pnpm run test` | Pruebas unitarias e integración local | Datos simulados, sin credenciales ni build |
 | `pnpm run test:site` | Verificar las páginas generadas | Lee `dist/` con el mismo `SITE_URL` del build |
-| `pnpm run assets:brand` | Regenerar la marca manualmente | Sobrescribe cinco recursos de `public/` sin archivo de entorno. `pnpm run assets:brand --help` muestra la ayuda |
+| `pnpm run assets:brand` | Regenerar la marca manualmente | Sobrescribe cinco recursos de `public/`. `pnpm run assets:brand --help` muestra la ayuda |
 | `pnpm run ci` | Reproducir la integración continua | Instala con lockfile congelado, prueba, compila con datos ficticios y verifica el sitio |
 | `pnpm run security` | Revisar dependencias, código y secretos | Requiere Git, Docker con contenedores Linux y acceso al registro de paquetes y a las imágenes |
 | `pnpm run astro` | Abrir la CLI de Astro | Los efectos dependen del subcomando |
@@ -322,15 +324,15 @@ La IP se toma de `APIContext.clientAddress`, que el adaptador de Netlify configu
 
 ## Seguridad y privacidad
 
-Consulta los términos de uso en [español](https://ctai.marcvspt.tech/es/terms) o [inglés](https://ctai.marcvspt.tech/en/terms). La aplicación no instala cookies ni incorpora analítica o publicidad. Las opciones de recordar el modelo y las claves son independientes y no caducan automáticamente. Puedes borrar ambas desde los datos del sitio en el navegador.
+Las páginas de [información legal en español](https://ctai.marcvspt.tech/es/legal) y [en inglés](https://ctai.marcvspt.tech/en/legal) reúnen `#terms`, `#privacy` y `#cookies`. El índice y el pie comparten `LegalLinks.astro`. Los avisos se muestran antes del formulario y al configurar claves. El selector conserva esas anclas mediante JavaScript y el contenido es estático. La fecha editorial y el contacto se mantienen en `src/lib/links.ts`, los textos largos en `src/lib/i18n/legal.ts` y las claves del inventario en `src/lib/ui/preferences.ts`. El origen procede de `SITE_URL`.
 
-Antes de publicar, sustituye los datos provisionales de `OPERATOR` en `src/lib/links.ts`. Revisa los textos de `terms` y `privacy` en ambos diccionarios. Confirma la identidad y el país del responsable, la base jurídica de cada finalidad, la ponderación del interés legítimo, la conservación de registros y las garantías de las transferencias internacionales con los proveedores reales. Comprueba si el alojamiento o el proxy añaden cookies o scripts. Revisa el consentimiento antes de activar cualquier seguimiento opcional.
+**Antes de publicar**, resuelve los bloqueos de la [matriz legal y técnica](docs/legal.md). El identificador y el correo públicos de `OPERATOR` son provisionales. Faltan validación del titular, territorio, bases, permisos de API, conservación, transferencias e inspección del alojamiento. No hay analítica, publicidad ni cookies identificadas en la aplicación revisada. Las dos funciones de recordar se solicitan por separado y solo sirven para restaurar la selección. No se incluye un banner general.
 
-El indicador y el modelo se envían en la URL y podrían quedar en registros del servidor o del proxy. Evita enviar indicadores confidenciales. El servidor envía el indicador a las fuentes CTI y, si hay evidencia, comparte con OpenRouter el indicador, el tipo, las métricas y las advertencias. Cada servicio aplica sus propias condiciones de conservación. Revisa los informes antes de compartirlos. Consulta la política en [español](https://ctai.marcvspt.tech/es/privacy) o [inglés](https://ctai.marcvspt.tech/en/privacy).
+El límite usa la IP del visitante. El IoC consultado, modelo e idioma viajan en la URL GET y pueden quedar en registros. No envíes secretos, URL con tokens ni datos ajenos sin autorización. Las fuentes correspondientes reciben el indicador. Con evidencia, OpenRouter enruta instrucciones, indicador, tipo, métricas y advertencias al proveedor del modelo. Revisa el veredicto con una persona antes de actuar. No hay historial propio de consultas. El alojamiento y los terceros pueden conservar datos.
 
 ### Claves de API
 
-El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Se envían al backend mediante cabeceras durante el análisis. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
+El modal de configuración permite guardar claves de OpenRouter, VirusTotal, AbuseIPDB y PolySwarm. Por defecto, las claves nuevas se mantienen en memoria hasta recargar o abandonar la página. Si se activa «Recordar las claves en este navegador», se guardan bajo `ctai_api_keys` en localStorage. La configuración anterior se respeta. Desmarcar la opción y guardar retira la copia persistente. «Limpiar todas» solicita confirmación y elimina las claves propias. Todas las claves activas llegan por cabeceras al servidor en cada análisis, incluso tras desmarcar y guardar. Para dejar de enviarlas, confirma «Limpiar todas» y cierra las demás pestañas. Si falla el almacenamiento se muestra un aviso. Una copia anterior puede reaparecer al recargar, así que elimina los datos del sitio en el navegador. Son accesibles al JavaScript del mismo origen; tenlo en cuenta al usar un equipo compartido.
 
 Las claves del servidor permanecen en variables de entorno. No incluyas valores reales en archivos versionados, capturas ni registros. Git ignora `.env` y `.env.*` salvo `.env.example`. `SITE_URL` es pública y se utiliza para generar URLs visibles en el sitio.
 
@@ -346,7 +348,7 @@ Las claves del servidor permanecen en variables de entorno. No incluyas valores 
 | `/sitemap-0.xml` | Sitemap de páginas con la configuración actual |
 | `/robots.txt` | Permite el rastreo y anuncia la URL absoluta del índice |
 
-El sitemap incluye `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/privacy`, `/en/privacy`, `/es/terms` y `/en/terms`. Cada página tiene su canónica y enlaces `hreflang` para ambos idiomas y `x-default` en español. `/guia` y `/guide` redirigen a `/es/guide` con HTTP 301. `/privacidad` y `/privacy` redirigen a `/es/privacy` con el mismo código. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
+El sitemap incluye `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/legal` y `/en/legal`. Cada página tiene su canónica y enlaces `hreflang` para ambos idiomas y `x-default` en español. `/guia` y `/guide` redirigen a `/es/guide` con HTTP 301. `/privacidad` y `/privacy` responden 301 a `/es/legal#privacy`. Para `es` y `en`, `/{locale}/privacy` y `/{locale}/terms` responden 301 directamente a `/{locale}/legal#privacy` y `/{locale}/legal#terms`. Son endpoints SSR para conservar el fragmento en `Location`. Requieren que el proxy pase las rutas a Astro sin reescribirlas. La página 404 y los endpoints `/api/ctai`, `/api/health` y `/robots.txt` no se incluyen. `BaseLayout.astro` define las etiquetas Open Graph y Twitter Card, incluye JSON-LD de `WebApplication` en la portada y enlaza el índice con `<link rel="sitemap" href="/sitemap-index.xml" />`.
 
 Para comprobar la generación, ejecuta `pnpm run build` y revisa ambos XML en `dist/`. El servidor de desarrollo no genera estos archivos. Después del despliegue, comprueba las ocho rutas públicas.
 
@@ -390,12 +392,12 @@ Las suites de `tests/unit/` y `tests/integration/` usan `node:test` y `node:asse
 
 GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 
-- [Integridad del sitio](.github/workflows/ci.yml) usa Node.js 26 y `pnpm install --frozen-lockfile`. Inyecta las variables ficticias en el proceso y sigue la secuencia local con `NODE_ENV=production` durante el build. La última etapa verifica los dos XML del sitemap, los metadatos de las ocho páginas, las imágenes de marca y las redirecciones configuradas.
+- [Integridad del sitio](.github/workflows/ci.yml) usa Node.js 26 y `pnpm install --frozen-lockfile`. Inyecta las variables ficticias en el proceso y sigue la secuencia local con `NODE_ENV=production` durante el build. La última etapa verifica los dos XML del sitemap, los metadatos de las seis páginas, las imágenes de marca y las redirecciones configuradas.
 - [Seguridad](.github/workflows/security.yml) ejecuta `pnpm audit --audit-level high`, analiza el código con Bearer y busca posibles secretos con TruffleHog. El escaneo de secretos se ejecuta sin red y muestra solo el detector, el archivo y el commit de cada hallazgo.
 
 ### Verificaciones pendientes
 
-- [ ] Confirmar que el sitemap generado incluye únicamente las ocho páginas públicas en español e inglés.
+- [ ] Confirmar que el sitemap generado incluye únicamente las seis páginas públicas en español e inglés.
 - [ ] Revisar la interfaz en ambos idiomas en móvil, tableta y escritorio.
 - [ ] Auditar el rendimiento, la accesibilidad y el SEO con Lighthouse.
 - [ ] Validar con un lector de pantalla la navegación, el formulario y los avisos de progreso, error y resultado.
@@ -403,7 +405,7 @@ GitHub Actions ejecuta dos flujos en cada `push` y `pull_request`.
 - [ ] Mover `@types/react` y `@types/react-dom` a `devDependencies` cuando el propietario pueda sincronizar `pnpm-lock.yaml`.
 - [ ] Validar `astro check` con TypeScript 7.1+ en los archivos `.astro`, `.ts` y `.tsx` antes de activar el paso en CI.
 - [ ] Tras el despliegue, comprobar que las tarjetas sociales muestran el título, la descripción y la imagen en el idioma de cada página.
-- [ ] Revisar la indexación de las ocho páginas en Google Search Console.
+- [ ] Revisar la indexación de las seis páginas en Google Search Console.
 
 ## Despliegue
 
@@ -411,7 +413,7 @@ El proyecto se desplegó en un VPS de [CubePath](https://cubepath.com) gestionad
 
 La configuración actual de `astro.config.mjs` utiliza `output: 'server'` y `@astrojs/netlify`. El adaptador determina los artefactos del build; la referencia al VPS describe el despliegue realizado. Antes de reproducirlo en otro entorno, alinea el adaptador y el runtime con el destino: este repositorio no incluye un Dockerfile ni una receta completa de despliegue en Dokploy.
 
-[netlify.toml](netlify.toml) fija Node.js 26 para el build de Netlify. El comando de compilación es `pnpm run build`. En Netlify, añade `SITE_URL=https://ctai.marcvspt.tech` al contexto de producción con acceso a **Builds** (usa **All scopes** si el plan lo requiere) sin marcar **Contains secret**. En cada contexto que compile el sitio, define el origen correspondiente. Usa HTTP o HTTPS sin subruta, credenciales, parámetros ni fragmentos. La barra final es opcional. Si falta el valor o es inválido, Astro detiene la carga de la configuración.
+[netlify.toml](netlify.toml) fija Node.js 26 para el build de Netlify, publica `dist/` y desactiva Pretty URLs para evitar reescrituras de enlaces. El comando de compilación es `pnpm run build`. En Netlify, añade `SITE_URL=https://ctai.marcvspt.tech` al contexto de producción con acceso a **Builds** (usa **All scopes** si el plan lo requiere) sin marcar **Contains secret**. En cada contexto que compile el sitio, define el origen correspondiente. Usa HTTP o HTTPS sin subruta, credenciales, parámetros ni fragmentos. La barra final es opcional. Si falta el valor o es inválido, Astro detiene la carga de la configuración.
 
 Configura las demás variables de entorno en el destino y conserva el soporte para streaming SSE en el proxy. Revisa también cómo se propaga la IP del cliente y si habrá varias instancias, ya que el rate limit actual no comparte estado.
 

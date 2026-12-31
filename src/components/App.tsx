@@ -1,4 +1,5 @@
 import { LocaleProvider } from '@/lib/i18n/LocaleProvider.tsx';
+import { getLinks } from '@/lib/links.ts';
 import type { LocaleCode } from '@/lib/i18n/locale.ts';
 import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
@@ -13,7 +14,8 @@ export default function App({ locale }: { locale: LocaleCode }) {
 }
 
 function Analyzer() {
-    const { texts } = useLocaleDict();
+    const { locale, texts } = useLocaleDict();
+    const { LEGAL_LINKS } = getLinks(locale);
     const { keys, remember, notice, saveKeys, hasCustomKeys } = useApiKeys();
     const { startedAt, data, error, loading, status, meta, modelSettings, handleSubmit, cancelAnalysis } = useAnalyzeIoC(keys);
     const [modalOpen, setModalOpen] = useState(false);
@@ -26,6 +28,12 @@ function Analyzer() {
 
     return (
         <div>
+            <p id="ioc-notice" className="mb-4 max-w-[72ch] text-sm leading-6 text-slate-300">
+                {texts.search.notice}{' '}
+                {LEGAL_LINKS.map(({ id, href, label }) => (
+                    <a key={id} href={href} className="mr-3 inline-block text-secondary underline underline-offset-4">{label}</a>
+                ))}
+            </p>
             <IoCSearchForm
                 loading={loading}
                 onSubmit={handleSubmit}

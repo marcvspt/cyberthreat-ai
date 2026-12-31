@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LegalLinks from '@/components/LegalLinks.astro';
+import { getLocaleDict, resolveLocale, LOCALES } from '@/lib/i18n/locale.ts';
+import { legalContent } from '@/lib/i18n/legal.ts';
+import { getLinks, LEGAL_REVIEW, OPERATOR } from '@/lib/links.ts';
+import { STORAGE_KEYS } from '@/lib/ui/preferences.ts';
+
+export const prerender = true;
+export function getStaticPaths() {
+    return LOCALES.map(locale => ({ params: { locale } }));
+}
+
+const locale = resolveLocale(Astro.params.locale);
+const { legal, common } = getLocaleDict(locale);
+const content = legalContent[locale];
+const { PAGES, LEGAL_LINKS, authorities, SOCIAL_DATA } = getLinks(locale);
+const email = SOCIAL_DATA.find(link => link.id === 'email')!;
+const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(LEGAL_REVIEW));
+const origin = Astro.site?.origin;
+const inventory = (Object.keys(STORAGE_KEYS) as (keyof typeof STORAGE_KEYS)[]).map(key => ({
+    name: STORAGE_KEYS[key], description: content.inventory[key],
+}));
+---
+<BaseLayout page="legal" title={legal.title} description={legal.description}>
+    <main id="main" tabindex="-1" class="shell max-w-[72ch] py-12 [overflow-wrap:anywhere]">
+        <h1 class="text-3xl font-bold sm:text-4xl">{legal.title}</h1>
+        <p class="mt-4 text-lg text-slate-300">{legal.description}</p>
+        <p class="mt-4 text-sm text-slate-300">{legal.reviewed} · <time datetime={LEGAL_REVIEW}>{date}</time></p>
+        <p class="my-4 leading-7">
+            {legal.contact} · <strong>{OPERATOR.name}</strong> ·
+            <a class="text-secondary underline underline-offset-4" href={email.href}>{OPERATOR.email}</a>
+        </p>
+        <LegalLinks locale={locale} />
+        {LEGAL_LINKS.map(({ id, label }) => (
+            <section aria-labelledby={id} class="mt-8 border-t border-line pt-8">
+                <h2 id={id} tabindex="-1" class="scroll-mt-24 text-2xl font-bold">{label}</h2>
+                {content[id].map(([title, ...paragraphs], index) => (
+                    <div class="mt-6 space-y-3 leading-7 text-slate-300">
+                        <h3 class="text-lg font-semibold text-white">{title}</h3>
+                        {paragraphs.map(text => <p>{text}</p>)}
+                        {id === 'privacy' && index === 4 && (
+                            <a class="inline-block text-secondary underline underline-offset-4" href={authorities.href}>{authorities.label}</a>
+                        )}
+                        {id === 'cookies' && index === 1 && (
+                            <dl class="space-y-4">
+                                {inventory.map(({ name, description }) => (
+                                    <div class="rounded-xl border border-line bg-surface p-4">
+                                        <dt class="font-semibold text-secondary">localStorage · <code>{name}</code></dt>
+                                        <dd class="mt-1">{OPERATOR.name} · {origin}</dd>
+                                        <dd class="mt-2">{description}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+                    </div>
+                ))}
+            </section>
+        ))}
+        <a class="action mt-8" href={PAGES.home.href}>{common.back}</a>
+    </main>
+</BaseLayout>

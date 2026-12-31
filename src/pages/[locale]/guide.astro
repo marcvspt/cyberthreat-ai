@@ -25,6 +25,9 @@ const title = PAGES.guide.label;
                 <p class="leading-7">{answer}</p>
             </details>
         ))}
+        <p class="mt-6 max-w-[72ch] leading-7 text-slate-300">
+            {texts.search.notice} <a class="text-secondary underline underline-offset-4" href={PAGES.legal.href}>{PAGES.legal.label}</a>
+        </p>
         <a class="action mt-8" href={PAGES.home.href}>{texts.common.back}</a>
     </main>
 </BaseLayout>

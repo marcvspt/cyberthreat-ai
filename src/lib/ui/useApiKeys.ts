@@ -1,20 +1,7 @@
 import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { useEffect, useState } from 'react';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
-
-
-const STORAGE_KEY = 'ctai_api_keys';
-
-export const EMPTY_KEYS: ApiKeys = {
-    openrouter: '',
-    virustotal: '',
-    abuseipdb: '',
-    polyswarm: '',
-};
-
-function hasKeys(keys: ApiKeys) {
-    return Object.values(keys).some(value => value.trim().length > 0);
-}
+import { EMPTY_KEYS, hasKeys, normalizeKeys, readKeys, savePreference, STORAGE_KEYS } from '@/lib/ui/preferences.ts';
 
 export function useApiKeys() {
     const { texts } = useLocaleDict();
@@ -23,35 +10,31 @@ export function useApiKeys() {
     const [notice, setNotice] = useState('');
 
     useEffect(() => {
-        try {
-            const stored = localStorage.getItem(STORAGE_KEY);
-            if (!stored) return;
-            const parsed = JSON.parse(stored);
-            const saved = { ...EMPTY_KEYS };
-            for (const id of Object.keys(saved) as (keyof ApiKeys)[]) {
-                if (typeof parsed?.[id] === 'string') saved[id] = parsed[id].trim();
-            }
-            setKeys(saved);
-            setRemember(hasKeys(saved));
-        } catch {
-            setNotice(texts.settings.storageError);
+        const { value, error } = readKeys(() => window.localStorage);
+        if (value) {
+            setKeys(value);
+            setRemember(true);
         }
+        if (error) setNotice(texts.settings.storageError);
+
+        function onStorage(event: StorageEvent) {
+            if (event.key === null || (event.key === STORAGE_KEYS.keys && !event.newValue)) {
+                setRemember(false);
+                setNotice('');
+            }
+        }
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
     }, [texts]);
 
     function saveKeys(draft: ApiKeys, persist: boolean) {
-        const next = { ...draft };
-        for (const id of Object.keys(next) as (keyof ApiKeys)[]) next[id] = next[id].trim();
+        const next = normalizeKeys(draft);
         setKeys(next);
-        const store = persist && hasKeys(next);
-        setRemember(store);
+        const result = savePreference(() => window.localStorage, { id: 'keys', value: next }, persist);
+        setRemember(result.remembered);
         const messages = texts.settings;
-        try {
-            if (store) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-            else localStorage.removeItem(STORAGE_KEY);
-            setNotice(store ? messages.saved : hasKeys(next) ? messages.temporary : messages.removed);
-        } catch {
-            setNotice(messages.storageError);
-        }
+        setNotice(result.error ? messages.storageError : result.remembered ? messages.saved
+            : hasKeys(next) ? messages.temporary : messages.removed);
     }
 
     return { keys, remember, notice, saveKeys, hasCustomKeys: hasKeys(keys) };

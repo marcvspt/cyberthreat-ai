@@ -1,6 +1,7 @@
 import { useLocaleDict } from '@/lib/i18n/LocaleProvider.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { EMPTY_KEYS } from '@/lib/ui/useApiKeys.ts';
+import { getLinks } from '@/lib/links.ts';
+import { EMPTY_KEYS } from '@/lib/ui/preferences.ts';
 import type { ApiKeys } from '@/lib/types/api-keys.ts';
 
 type ApiKeysModalProps = {
@@ -11,7 +12,8 @@ type ApiKeysModalProps = {
 };
 
 export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKeysModalProps) {
-    const { texts } = useLocaleDict();
+    const { locale, texts } = useLocaleDict();
+    const { LEGAL_LINKS } = getLinks(locale);
     const KEY_CONFIG = [
         {
             id: 'openrouter' as const,
@@ -39,6 +41,9 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
         },
     ] as const;
     const [persist, setPersist] = useState(remember);
+    useEffect(() => {
+        if (!remember) setPersist(false);
+    }, [remember]);
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [draft, setDraft] = useState<ApiKeys>(keys);
     const [visible, setVisible] = useState<Partial<Record<keyof ApiKeys, boolean>>>({});
@@ -107,7 +112,13 @@ export default function ApiKeysModal({ keys, remember, onSave, onClose }: ApiKey
 
                 <div className="space-y-4 p-4 sm:p-6">
                     <p id="api-keys-description" className="rounded-2xl border border-primary/20 bg-primary/8 px-4 py-3 text-sm leading-5 text-slate-300">
-                        {texts.settings.keysStorageNotice}
+                        {texts.settings.keysStorageNotice}{' '}
+                        {LEGAL_LINKS.filter(link => link.id !== 'terms').map(({ id, href, label }) => (
+                            <a key={id} href={href} target="_blank" rel="noopener noreferrer"
+                                className="mr-3 inline-block py-1 text-secondary underline underline-offset-4">
+                                {label}<span className="sr-only"> ({texts.common.newTab})</span>
+                            </a>
+                        ))}
                     </p>
 
                     {KEY_CONFIG.map(({ id, label, placeholder, hint }) => (
