@@ -40,9 +40,7 @@ export default defineConfig({
 
   redirects: {
     '/guia': { status: 301, destination: '/es/guide' },
-    '/privacidad': { status: 301, destination: '/es/privacy' },
     '/guide': { status: 301, destination: '/es/guide' },
-    '/privacy': { status: 301, destination: '/es/privacy' },
   },
 
   vite: {
@@ -51,7 +49,7 @@ export default defineConfig({
   },
 
   integrations: [react(), sitemap({
-    filter: page => new URL(page).pathname !== '/',
+    filter: page => /^\/(?:es|en)(?:\/(?:guide|legal))?\/?$/.test(new URL(page).pathname),
     serialize: item => ({ ...item, url: item.url.replace(/\/$/, '') }),
   })],
 

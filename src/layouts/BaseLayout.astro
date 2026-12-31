@@ -45,10 +45,11 @@ const schema = {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/svg+xml" sizes="any" href={faviconUrl} />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="color-scheme" content="dark" />
         <meta name="description" content={description} />
         {pageUrl && <link rel="canonical" href={pageUrl.href} />}
-        {page && (['es', 'en', 'x-default'] as const).map(code => (
+        {page && !noindex && (['es', 'en', 'x-default'] as const).map(code => (
             <link rel="alternate" hreflang={code} href={new URL(getLinks(resolveLocale(code)).PAGES[page].href, Astro.site).href} />
         ))}
         <link rel="sitemap" href="/sitemap-index.xml" />

@@ -23,6 +23,9 @@ export const LICENSE_LINK: LinkItem = {
 
 export const OPERATOR = { name: 'marcvspt', email: 'marcvspt@gmail.com' };
 
+export const LEGAL_IDS = ['terms', 'privacy', 'cookies'] as const;
+export const LEGAL_REVIEW = '2026-12-31';
+
 export function getLinks(locale: LocaleCode) {
     const texts = getLocaleDict(locale);
     const HEADER_LINKS = {
@@ -39,18 +42,21 @@ export function getLinks(locale: LocaleCode) {
     ];
 
     const authorities: LinkItem = {
-        id: 'authorities', label: texts.privacy.authorities,
+        id: 'authorities', label: texts.legal.authorities,
         href: `https://www.edpb.europa.eu/about-edpb/our-members_${locale}`,
     };
 
     const PAGES = {
         home: { id: 'home', label: texts.common.start, href: `/${locale}` },
         guide: { id: 'guide', label: texts.common.guide, href: `/${locale}/guide` },
-        privacy: { id: 'privacy', label: texts.common.privacy, href: `/${locale}/privacy` },
-        terms: { id: 'terms', label: texts.common.terms, href: `/${locale}/terms` },
+        legal: { id: 'legal', label: texts.legal.title, href: `/${locale}/legal` },
     } satisfies Record<string, LinkItem>;
 
-    return { HEADER_LINKS, SOCIAL_DATA, PAGES, authorities };
+    const LEGAL_LINKS = LEGAL_IDS.map(id => ({
+        id, label: texts.legal[id].label, href: `${PAGES.legal.href}#${id}`,
+    }));
+
+    return { LEGAL_LINKS, HEADER_LINKS, SOCIAL_DATA, PAGES, authorities };
 }
 
 export type PageId = keyof ReturnType<typeof getLinks>['PAGES'];

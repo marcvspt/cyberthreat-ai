@@ -130,7 +130,7 @@ test('las rutas y las etiquetas dependen del idioma de cada solicitud', async ()
     assert.equal(resolveLocale(null), 'es');
     assert.equal(isLocaleCode('fr'), false);
     assert.equal(getLinks('en').PAGES.guide.href, '/en/guide');
-    assert.equal(getLinks('es').PAGES.privacy.href, '/es/privacy');
+    assert.equal(getLinks('es').PAGES.legal.href, '/es/legal');
     assert.equal(normalizeRobtex({ majestic: 42 }, en.results.metrics)[0].label, 'Majestic rank');
     const { warnings } = await fetchAllSources([{ name: 'Test', fetch: async () => [] }], new AbortController().signal, en);
     assert.equal(warnings[0].message, en.errors.sourceNotFound('Test'));

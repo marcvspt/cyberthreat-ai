@@ -31,7 +31,7 @@ CyberThreat AI es una aplicación en español e inglés para analizar indicadore
 
 ### Rutas, módulos e imports
 
-- `src/pages/index.astro` redirige a `/es` con HTTP 301. `src/pages/[locale]/` prerenderiza las portadas con `App.tsx` y `client:load`, la guía, privacidad y términos en ambos idiomas. Usa `BaseLayout.astro`, rutas y archivos en inglés y minúsculas con guiones entre palabras, y `getLinks(locale).PAGES` de `src/lib/links.ts`.
+- `src/pages/index.astro` redirige a `/es` con HTTP 301. `src/pages/[locale]/` prerenderiza las portadas con `App.tsx` y `client:load`, la guía y la página legal en ambos idiomas. Usa `BaseLayout.astro`, rutas y archivos en inglés y minúsculas con guiones entre palabras, y `getLinks(locale).PAGES` de `src/lib/links.ts`.
 - `src/components/` contiene la interfaz. `src/lib/ui/` reúne los hooks de análisis, persistencia de claves y modelo, y la validación de metadatos. `src/lib/sse.ts` lee SSE en el navegador y el servidor. El renderizador de Markdown se carga bajo demanda cuando hay texto generado.
 - `src/pages/api/ctai.ts` gestiona el endpoint GET, el rate limit por IP y las respuestas JSON/SSE; `src/pages/api/health.ts` expone el estado.
 - `src/lib/server/request.ts` resuelve modelos, tipo de IoC y claves; `http.ts` gestiona JSON e IP del cliente; `analysis.ts` orquesta las fuentes y detecta ausencia de datos; `sse.ts` formatea eventos y el flujo sin datos; `openrouter.ts` produce la respuesta de IA. El prompt vive en `src/lib/server/prompts/analysis.ts`. Importar cada archivo directamente; no crear barrels ni importar módulos `server/` desde el navegador.
@@ -55,8 +55,8 @@ CyberThreat AI es una aplicación en español e inglés para analizar indicadore
 
 - Fuera de Astro usa módulos ESM, rutas relativas a `import.meta.url` y APIs nativas de Node.js. Lee el entorno del proceso con `process.env`. No importes `astro:env/*`. Documenta la ayuda y los errores de argumentos.
 - Si un auxiliar necesita un archivo, fija su ruta en `package.json`. El usuario, CI y otros scripts invocan `pnpm run <script>` con argumentos funcionales únicamente. Evita solicitar o buscar la ruta en el código. Distingue destinos con `:dev` y `:prod` solo cuando proceda. Aplica también esta regla a futuros `security:*`.
-- Si una suite llega a requerir `.env.test`, añade `--env-file=.env.test` justo después de `node` y prepara el archivo ficticio en CI. Para aislar credenciales pasa la ruta fija al módulo y utiliza `parseEnv` sin mezclar `process.env`. Valida archivos ausentes, valores inválidos y argumentos adicionales con datos ficticios.
-- Actualmente `test` y `assets:brand` son autónomos. `test:site` importa la configuración de Astro y necesita el origen del build. Ninguno requiere un archivo específico. Conserva el entorno habitual de Astro y del proveedor sin archivos temporales de build o despliegue.
+- Todos los scripts personalizados de `package.json` deben empezar con `node --env-file=<archivo>`. Conserva los comandos nativos de Astro sin cambios.
+- Usa `.env.example` para `test`, `assets:brand`, `ci` y `security`. Usa `.env` para `test:site` con el mismo `SITE_URL` del build. GitHub Actions copia el ejemplo a `.env` antes de verificar el sitio. Las variables del proceso tienen prioridad.
 
 ## Base de datos y API
 
@@ -93,10 +93,17 @@ CyberThreat AI es una aplicación en español e inglés para analizar indicadore
 - Mantén la UI coherente entre todas las secciones de la aplicación: reutiliza los componentes, estilos y tokens del tema existentes para colores, tipografía, espaciado, botones, formularios, paneles y mensajes de estado. Conserva patrones de interacción, estados de carga y error, accesibilidad y comportamiento responsive consistentes. Antes de añadir o modificar una sección, revisa las secciones relacionadas y evita introducir variantes visuales o componentes duplicados sin una necesidad funcional.
 - Comprueba navegación por teclado, foco visible y avisos accesibles de progreso, error y resultado en ambos idiomas.
 
+### Contrato legal
+
+- Una página prerenderizada por idioma en `src/pages/[locale]/legal.astro`, legible sin JS. Conserva un main y H1, resumen, fecha editorial real, responsable y contacto, índice, H2 enfocables en orden `terms`, `privacy`, `cookies`, H3 equivalentes, inventario y regreso. Mantén `LEGAL_IDS`, `LEGAL_REVIEW`, `OPERATOR` y `getLinks(locale).LEGAL_LINKS` en `src/lib/links.ts`, textos largos en `src/lib/i18n/legal.ts` y etiquetas en ambos diccionarios. Reutiliza LegalLinks en el índice y todos los pies. Conserva el fragmento al cambiar idioma.
+- Mantén los seis alias legales como endpoints 301 directos con fragmento en Location, fuera del sitemap. Verifica los handlers, HTML y proxy. No reintroduzcas el generador dinámico de dos páginas ni dupliques redirecciones en el adaptador.
+- Revisa [la matriz](docs/legal.md), textos y avisos previos al cambiar campos, finalidades, modelos, proveedores, claves, almacenamiento, límites, registros, alojamiento, jurisdicción o identidad. No afirmes bases, contratos ni plazos sin evidencia. Mantén inventario y preferencias en `src/lib/ui/preferences.ts`. Documenta la necesidad por finalidad. Antes de añadir usos sujetos a consentimiento, bloquea lecturas, escrituras y peticiones hasta la elección y prueba rechazo, retirada y errores. No confundas olvidar con dejar de enviar.
+- Ejecuta la revisión de CONTRIBUTING con datos ficticios y sin consultas reales. La validación del titular y del despliegue sigue siendo necesaria antes de publicar.
+
 ### Sitemap y SEO
 
 - `astro.config.mjs` registra `@astrojs/sitemap` y define `site` desde `SITE_URL`, variable pública obligatoria de servidor. Antes de disponer de `astro:env/server`, usa `getEnv` y `validateEnvVariable` de `astro/env/runtime` con el campo del esquema. Define el origen HTTP o HTTPS sin subruta. Si falta `SITE_URL` en el proceso, `astro.config.mjs` usa `loadEnvFile` de Node para cargar `.env` si existe, sin sobrescribir el entorno. El sitemap se genera durante `pnpm run build`.
-- `src/pages/robots.txt.ts` anuncia `/sitemap-index.xml` usando `site`; `BaseLayout.astro` enlaza el índice y define metadatos, canónicas, tarjetas sociales y JSON-LD de la portada. El sitemap incluye únicamente `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/privacy`, `/en/privacy`, `/es/terms` y `/en/terms`. Revisa canónicas y alternativos `hreflang` por idioma. Mantén `noindex` en las API y la 404.
+- `src/pages/robots.txt.ts` anuncia `/sitemap-index.xml` usando `site`; `BaseLayout.astro` enlaza el índice y define metadatos, canónicas, tarjetas sociales y JSON-LD de la portada. El sitemap incluye únicamente `/es`, `/en`, `/es/guide`, `/en/guide`, `/es/legal` y `/en/legal`. Revisa canónicas y alternativos `hreflang` por idioma. Mantén `noindex` en las API y la 404.
 - El layout genera canónicas mediante `Astro.site`; robots usa el contexto; `/api/ctai` pasa `site.origin` a `createOpenRouterStream` como `siteUrl` para el referer. El título enviado a OpenRouter usa `SITE_DATA.name`. La ausencia de `site` genera un error de configuración antes de consultar proveedores. Al cambiar el dominio, actualizar `SITE_URL`, recompilar y comprobar canónicas, robots, sitemap y referer.
 - Para regenerar los recursos de marca desde `src/assets/icon.svg` y `src/assets/signal.svg`, utiliza `pnpm run assets:brand` desde la raíz. Mantén `scripts/assets/brand.mjs` como operación manual fuera de instalación, dev, build y CI y revisa los resultados en `public/`. El pie incluye marca, redes, navegación, proyecto y licencia, sin listado de tecnologías.
 - No edites manualmente los XML generados ni incluyas endpoints de API en el sitemap.

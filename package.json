@@ -1,6 +1,6 @@
 {
   "name": "cyberthreat-ai",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Analiza indicadores de compromiso (IoC) con múltiples fuentes de inteligencia de amenazas y obtiene un veredicto razonado en español o inglés mediante modelos de IA a través de OpenRouter.",
   "license": "GPL-3.0-only",
   "type": "module",
@@ -13,11 +13,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --import ./tests/helpers/register-aliases.mjs --test \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
-    "test:site": "node --test \"tests/site/**/*.test.mjs\"",
-    "assets:brand": "node scripts/assets/brand.mjs",
-    "ci": "node scripts/ci/ci.mjs",
-    "security": "node scripts/ci/security.mjs",
+    "test": "node --env-file=.env.example --import ./tests/helpers/register-aliases.mjs --test \"tests/unit/**/*.test.ts\" \"tests/integration/**/*.test.ts\"",
+    "test:site": "node --env-file=.env --test \"tests/site/**/*.test.mjs\"",
+    "assets:brand": "node --env-file=.env.example scripts/assets/brand.mjs",
+    "ci": "node --env-file=.env.example scripts/ci/ci.mjs",
+    "security": "node --env-file=.env.example scripts/ci/security.mjs",
     "astro": "astro"
   },
   "dependencies": {
